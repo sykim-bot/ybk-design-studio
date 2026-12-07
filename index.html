@@ -53,7 +53,7 @@ body{display:flex;flex-direction:column}
 /* 휴대폰: 상단을 두 줄로 줄이고 아래 도구 화면을 최대한 넓게 */
 @media(max-width:700px){
  .top{flex-wrap:nowrap;padding:8px 12px;gap:8px}
- .title,.brandPick label{display:none}
+ .brandPick label,.title span{display:none}.title{flex:none;padding:4px;margin-left:-4px}.title b{font-size:0;letter-spacing:0}.title b::before{content:'YBK';font-size:15px;font-weight:900;letter-spacing:-.02em}.title:hover b{text-decoration:none}
  .brandPick{gap:6px;height:auto;flex:none}
  .brandMark{width:24px;height:24px}.brandMark.wide{height:22px;max-width:70px}
  .brandPick select{font-size:14px;padding:6px 22px 6px 8px;max-width:34vw}
@@ -130,10 +130,42 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 .pdGroup{grid-column:1/-1;font-size:11px;font-weight:700;color:var(--muted);margin-top:6px}
 @media(max-width:900px){.stage.withDrawer iframe{width:100%}.photoDrawer{width:100%}}
 
+/* 홈 화면 (제목 누르면) */
+.title{cursor:pointer;border-radius:8px;padding:4px 6px;margin-left:-6px}.title:hover b{text-decoration:underline;text-underline-offset:4px}
+.homeView{position:absolute;inset:0;overflow:auto;background:var(--bg);z-index:6}
+.homeView[hidden]{display:none}
+.hmIn{max-width:1080px;margin:0 auto;padding:56px 28px 64px}
+.hmHero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.hmHero h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.hmHero p{margin:10px 0 0;color:var(--muted);font-size:15px}
+.hmHero .hmLast{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:var(--ink);color:#fff;cursor:pointer}
+.hmHero .hmLast:hover{opacity:.85}
+.hmCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.hmCard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.hmCard:hover{box-shadow:0 10px 30px #0000001a;transform:translateY(-2px)}
+.hmBand{height:96px;display:flex;align-items:center;justify-content:center;position:relative}
+.hmBand img{max-height:52px;max-width:60%;object-fit:contain;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px #0000001f}
+.hmBody{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.hmBody h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.hmBody h2 small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.hmTools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hmTools button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.hmTools button span{font-size:20px;line-height:1}
+.hmTools button:hover{background:var(--hb);border-color:var(--hb);color:var(--hi)}
+.hmSoon{grid-column:1/-1;border:1.5px dashed var(--line);background:transparent;align-items:center;justify-content:center;color:var(--muted);font-size:14px;padding:16px}
+.hmSoon:hover{box-shadow:none;transform:none}
+.hmSteps{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.hmStep{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-size:13px;color:var(--muted);line-height:1.6}
+.hmStep b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+.hmStep i{font-style:normal;display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center;margin-right:8px}
+body.isHome .prodBar{display:none}
+body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box-shadow:none}
+@media(max-width:700px){.hmIn{padding:24px 16px 40px}.hmHero h1{font-size:28px}.hmHero{margin-bottom:22px}.hmCards{grid-template-columns:1fr}.hmSteps{grid-template-columns:1fr;margin-top:24px}.hmHero .hmLast{width:100%}}
+
 </style></head>
 <body>
 <div class="top">
- <div class="title"><b>YBK Design Studio</b><span>라벨 · 상세페이지</span></div>
+ <div class="title" id="homeBtn" role="link" tabindex="0" title="홈으로"><b>YBK Design Studio</b><span>라벨 · 상세페이지</span></div>
  <div class="brandPick"><img class="brandMark" id="brandMark" alt=""><label for="brand">브랜드</label><select id="brand"></select></div>
  <nav class="tabs" role="tablist" aria-label="작업 종류">
   <button role="tab" data-tool="label" id="tab-label">라벨</button>
@@ -160,6 +192,15 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 <div class="stage" id="stage">
  <div class="notice" id="loading"><div class="spinner"></div><span id="loadingText">불러오는 중…</span></div>
  <div class="notice" id="empty" hidden><strong id="emptyTitle"></strong><span id="emptyText"></span></div>
+ <div class="homeView" id="homeView" hidden><div class="hmIn">
+  <div class="hmHero"><div><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
+  <div class="hmCards" id="hmCards"></div>
+  <div class="hmSteps">
+   <div class="hmStep"><b><i>1</i>브랜드와 작업 고르기</b>위 카드에서 브랜드의 라벨·상세페이지·썸네일을 눌러요.</div>
+   <div class="hmStep"><b><i>2</i>슬라이드 링크 붙여넣기</b>제품 장의 링크를 넣으면 문안이 바로 채워지고, 드라이브 사진도 골라 넣어요.</div>
+   <div class="hmStep"><b><i>3</i>검수하고 저장</b>✓ 최종 검수로 빠진 곳을 확인한 뒤 PDF·JPG로 저장해요.</div>
+  </div>
+ </div></div>
  <div class="thumbTool" id="thumbTool" hidden>
   <div class="thWrap"><canvas id="thCanvas" width="1000" height="1000"></canvas><div class="thEmpty" id="thEmpty"><p style="margin:0"><b>드라이브에서 고르기</b>로 폴더 링크를 넣고 사진을 누르거나,<br><b>내 컴퓨터에서</b>로 사진을 골라 주세요.</p></div></div>
   <div class="thSide">
@@ -279,7 +320,7 @@ const BRANDS=[
  {id:'simpleef',name:'심플리프 (Simpleef)',accent:'#114a36',accentInk:'#fff',mark:'src-simpleef-mark',wideMark:true,tools:{label:'src-simpleef-label',detail:'src-simpleef-detail'},koFirst:true,docs:{label:'1h2yZYKjmHbuGsV8UgMXrTixyNrLK-MvwlQr8aU6IWVA',detail:'1wrr269WWmMHjFz-a2PgrPFSQNZzVfY8JlGjKONY5wnA'}},
 ];
 BRANDS.forEach(b=>b.tools.thumb='thumb'); /* 썸네일은 사이트 안 도구라 모든 브랜드 공통 */
-const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일'};
+const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일'};const TOOL_ICONS={label:'🏷',detail:'📄',thumb:'🖼'};
 // 원래 도구의 상단 헤더는 통합 사이트 상단 바와 겹쳐서 숨김
 /* 휴대폰에서 도구 안: 한 줄 배치 + '미리보기 ↓ / 편집 ↑' 이동 버튼 (컴퓨터 화면에는 영향 없음) */
 const MOBILE_INJECT='<style>.ybkJump{display:none}@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)!important}aside{min-width:0!important;max-width:100%!important}.stage#previewStage{padding:12px!important;min-height:0!important}html body button.ybkJump,html body button.ybkJump:hover{display:block;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;font:700 14px Arial,sans-serif!important;padding:11px 16px!important;border-radius:999px!important;background:#111!important;color:#fff!important;border:0!important;box-shadow:0 3px 12px #0005}}</style><script>addEventListener("DOMContentLoaded",()=>{const m=document.querySelector("main");if(!m)return;if(matchMedia("(max-width:700px)").matches)setTimeout(()=>document.getElementById("zoomReset")?.click(),300);const ed=m.querySelector("aside"),tg=document.querySelector("#paper,#page"),pv=tg&&[...m.children].find(c=>c.contains(tg)&&c!==ed);if(!ed||!pv)return;const b=document.createElement("button");b.type="button";b.className="ybkJump";let on=false;const set=()=>{b.textContent=on?"편집 ↑":"미리보기 ↓"};set();b.onclick=()=>(on?ed:pv).scrollIntoView({behavior:"smooth",block:"start"});new IntersectionObserver(e=>{on=e[0].isIntersecting;set()},{threshold:.15}).observe(pv);document.body.append(b)})<\/script>';
@@ -304,11 +345,35 @@ const brandSel=$('brand');
 for(const b of BRANDS){const o=document.createElement('option');o.value=b.id;o.textContent=b.name;brandSel.append(o)}
 const more=document.createElement('option');more.disabled=true;more.textContent='+ 다른 브랜드 (준비 중)';brandSel.append(more);
 let state={brand:BRANDS[0].id,tool:'label'};
+let lastWork=null;
 (function(){const h=location.hash.slice(1).split('/');const sb=load('brand'),st=load('tool');
  const b=BRANDS.find(x=>x.id===(h[0]||sb));if(b)state.brand=b.id;
- const t=h[1]||st;if(t in TOOL_NAMES)state.tool=t})();
+ const t=h[1]||st;if(t in TOOL_NAMES)state.tool=t;
+ if(b&&t in TOOL_NAMES)lastWork={brand:state.brand,tool:state.tool};
+ if(!(h[1] in TOOL_NAMES))state.tool='home'})();
+function renderHome(){
+ const box=$('hmCards');box.textContent='';
+ for(const b of BRANDS){const c=document.createElement('div');c.className='hmCard';c.style.setProperty('--hb',b.accent);c.style.setProperty('--hi',b.accentInk||'#000');
+  const band=document.createElement('div');band.className='hmBand';band.style.background=b.accent;const m=$(b.mark||'');if(m){const im=document.createElement('img');im.alt=b.name;im.src=m.textContent.trim();band.append(im)}
+  const body=document.createElement('div');body.className='hmBody';const [ko,...en]=b.name.split(' ');const h2=document.createElement('h2');h2.textContent=ko;const sm=document.createElement('small');sm.textContent=en.join(' ').replace(/[()]/g,'');h2.append(sm);
+  const tools=document.createElement('div');tools.className='hmTools';
+  for(const t in TOOL_NAMES){if(!b.tools[t])continue;const bt=document.createElement('button');bt.type='button';const ic=document.createElement('span');ic.textContent=TOOL_ICONS[t];bt.append(ic,TOOL_NAMES[t]);bt.onclick=()=>{state.brand=b.id;state.tool=t;show()};tools.append(bt)}
+  body.append(h2,tools);c.append(band,body);box.append(c)}
+ const s=document.createElement('div');s.className='hmCard hmSoon';s.textContent='+ 다른 브랜드 준비 중';box.append(s);
+ const lb=$('hmLast');const lw=lastWork&&BRANDS.find(x=>x.id===lastWork.brand);lb.hidden=!lw;
+ if(lw){lb.textContent='이어서 하기 · '+lw.name.split(' ')[0]+' '+TOOL_NAMES[lastWork.tool]+' →';lb.onclick=()=>{state.brand=lw.id;state.tool=lastWork.tool;show()}}
+}
+function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';show()}
+$('homeBtn').onclick=goHome;$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 function show(){
  const brand=BRANDS.find(b=>b.id===state.brand);brandSel.value=brand.id;
+ const home=state.tool==='home';document.body.classList.toggle('isHome',home);$('homeView').hidden=!home;
+ if(home){document.documentElement.style.setProperty('--accent',brand.accent||'#F4CD21');document.documentElement.style.setProperty('--accentInk',brand.accentInk||'#000');
+  const markEl=$(brand.mark||'');$('brandMark').classList.toggle('wide',!!brand.wideMark);$('brandMark').hidden=!markEl;if(markEl)$('brandMark').src=markEl.textContent.trim();
+  for(const btn of document.querySelectorAll('.tabs button'))btn.removeAttribute('aria-selected'),btn.disabled=false;
+  if(!$('auditPanel').hidden)toggleAudit(false);if(!$('photoDrawer').hidden)toggleDrawer(false);
+  document.title='YBK Design Studio';history.replaceState(null,'',location.pathname+location.search);renderHome();return}
+ lastWork={brand:state.brand,tool:state.tool};
  document.documentElement.style.setProperty('--accent',brand.accent||'#F4CD21');document.documentElement.style.setProperty('--accentInk',brand.accentInk||'#000');$('brandMark').classList.toggle('wide',!!brand.wideMark);
  const markEl=$(brand.mark||'');$('brandMark').hidden=!markEl;if(markEl)$('brandMark').src=markEl.textContent.trim();
  document.title=brand.name.split(' ')[0]+' '+TOOL_NAMES[state.tool]+' · YBK Design Studio';
@@ -442,7 +507,7 @@ function openSettings(){const c=conn();$('setScript').value=c.scriptUrl.startsWi
 function saveSettings(){const u=$('setScript').value.trim();if(u&&!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){$('setMsg').textContent='…/exec 로 끝나는 앱스 스크립트 웹 앱 주소를 넣어 주세요.';return}
  writeJSON('connect',{scriptUrl:u||CONNECT_DEFAULT.scriptUrl,key:$('setKey').value.trim()||CONNECT_DEFAULT.key});$('connDlg').close();lastLink='';if($('prodInput').value.trim())onLink(true)}
 $('prodSettings').onclick=openSettings;$('setSave').onclick=saveSettings;$('setCancel').onclick=()=>$('connDlg').close();
-brandSel.onchange=()=>{state.brand=brandSel.value;{const b=curBrand();if(!b.tools[state.tool])state.tool=Object.keys(b.tools)[0]}setInfo('');$('prodInput').value='';lastLink='';show()};
+brandSel.onchange=()=>{state.brand=brandSel.value;if(state.tool==='home'){show();return}{const b=curBrand();if(!b.tools[state.tool])state.tool=Object.keys(b.tools)[0]}setInfo('');$('prodInput').value='';lastLink='';show()};
 for(const btn of document.querySelectorAll('.tabs button'))btn.onclick=()=>{state.tool=btn.dataset.tool;show()};
 /* ---------- 드라이브 사진: 폴더 링크 → 사진 목록 → 칸 고르고 사진 클릭 ---------- */
 const pd={images:[],slot:'',cache:{},placed:{},run:0,timer:0};
