@@ -376,7 +376,8 @@ let lastWork=null;
  const b=BRANDS.find(x=>x.id===(h[0]||sb));if(b)state.brand=b.id;
  const t=h[1]||st;if(t in TOOL_NAMES)state.tool=t;
  if(b&&t in TOOL_NAMES)lastWork={brand:state.brand,tool:state.tool};
- if(!(h[1] in TOOL_NAMES))state.tool='home'})();
+ state.tool='home'; /* 처음 열면 항상 홈 (컴퓨터·휴대폰 모두). 하던 작업은 '이어서 하기'로 */
+})();
 function renderHome(){
  const box=$('hmCards');box.textContent='';
  for(const b of BRANDS){const c=document.createElement('div');c.className='hmCard';c.style.setProperty('--hb',b.accent);c.style.setProperty('--hi',b.accentInk||'#000');
