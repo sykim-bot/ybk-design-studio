@@ -162,7 +162,63 @@ body.isHome .prodBar,body.isHome .brandPick,body.isHome .tabs{display:none}
 body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box-shadow:none}
 @media(max-width:700px){.hmIn{padding:24px 16px 40px}.hmHero h1{font-size:28px}.hmHero{margin-bottom:22px}.hmCards{grid-template-columns:1fr}.hmSteps{grid-template-columns:1fr;margin-top:24px}.hmHero .hmLast{width:100%}}
 
-</style></head>
+/* ===== 테마: 명함 페이지 스타일 (검은 선·종이 배경·라임 포인트). 기능 없음, 모양만 ===== */
+:root{--paper:#ebe5d8;--ink:#111;--pt:#8ef05a;--mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+html,body{background:var(--paper);font-family:'Inter','Pretendard','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif}
+.top{background:var(--paper);border-bottom:2px solid var(--ink);height:66px}
+.title b{font-weight:900;font-size:22px;letter-spacing:-.045em;text-transform:uppercase}
+.title:hover b{text-decoration:none}.title:hover{background:#00000008}
+.title span{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff;align-self:center}
+.brandPick{border-left:0;padding-left:0}.brandPick label{font-family:var(--mono);font-size:11px;color:var(--ink);letter-spacing:.04em}
+.brandPick select{border:1.5px solid var(--ink);border-radius:999px;background:#fff;padding:6px 30px 6px 14px}
+.tabs{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0;gap:0;overflow:hidden}
+.tabs button{border-radius:0;color:var(--ink);font-weight:600;padding:10px 22px;border-right:1.5px solid var(--ink)}
+.tabs button:last-child{border-right:0}
+.tabs button::before{font-family:var(--mono);font-size:10.5px;font-weight:500;margin-right:7px;opacity:.8}
+#tab-label::before{content:'01'}#tab-detail::before{content:'02'}#tab-thumb::before{content:'03'}
+.tabs button:hover{background:#f3f0e8;color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--pt);color:var(--ink);box-shadow:none;font-weight:800}
+.tabs button[aria-selected="true"]::before{content:attr(data-n)}
+#tab-label[aria-selected="true"]::before{content:'01 ▸'}#tab-detail[aria-selected="true"]::before{content:'02 ▸'}#tab-thumb[aria-selected="true"]::before{content:'03 ▸'}
+.prodBar{background:var(--paper);border-bottom:2px solid var(--ink);padding:9px 20px}
+.prodBar label{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;font-weight:600}
+.prodBar input{border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;background:#fff}
+.prodBar button{border:1.5px solid var(--ink);border-radius:999px;background:var(--pt);color:var(--ink)}
+.prodBar button.ghost{background:#fff;border-color:var(--ink);font-weight:700}
+.prodBar button.ghost:hover{background:var(--pt)}
+.prodBar button:disabled{opacity:.4}
+.spinner{border-color:#d6cfbf;border-top-color:var(--pt)}
+.notice{background:var(--paper)}
+.thSide{border:2px solid var(--ink);border-radius:10px}
+.thSide h2{font-weight:900;letter-spacing:-.02em}
+.thSide button{border:1.5px solid var(--ink)!important;border-radius:999px!important;background:#fff;color:var(--ink);font-weight:700}
+.thSide button.primary{background:var(--accent)!important;color:var(--accentInk)!important}#thCanvas{outline:2px solid var(--ink);border-radius:4px}
+.thSide input[type=range]{accent-color:var(--ink)}
+.photoDrawer{border-left:2px solid var(--ink)}
+.connDlg{border:2px solid var(--ink);border-radius:10px}.connDlg input{border:1.5px solid var(--ink)}
+/* 홈 */
+.homeView{background:var(--paper)}
+.hmKick{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin:0 0 6px}
+.hmHero h1{font-size:64px;font-weight:900;letter-spacing:-.05em;text-transform:uppercase;line-height:.95}
+.hmHero p{color:var(--ink)}
+.hmHero .hmLast{background:var(--ink);border:2px solid var(--ink);border-radius:999px}
+.hmHero .hmLast:hover{background:var(--pt);color:var(--ink);opacity:1}
+.hmChecker{height:18px;margin:-12px 0 30px;border-top:2px solid var(--ink);background:linear-gradient(90deg,var(--pt) 0 22%,transparent 22%),repeating-conic-gradient(var(--pt) 0 25%,transparent 0 50%) 0 0/18px 18px;-webkit-mask:linear-gradient(90deg,#000 50%,transparent 95%);mask:linear-gradient(90deg,#000 50%,transparent 95%)}
+.hmCard{border:2px solid var(--ink);border-radius:10px}
+.hmCard:hover{box-shadow:5px 5px 0 var(--ink);transform:translate(-2px,-2px)}
+.hmBand{border-bottom:2px solid var(--ink)}
+.hmBand img{border:1.5px solid var(--ink);box-shadow:none}
+.hmBody h2{font-weight:900}
+.hmBody h2 small{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.hmTools button{border:1.5px solid var(--ink);border-radius:8px;font-weight:700}
+.hmTools button:hover{background:var(--pt);border-color:var(--ink);color:var(--ink)}
+.hmSoon{border:2px dashed var(--ink);font-family:var(--mono);font-size:12px;color:var(--ink);opacity:.6}
+.hmSoon:hover{box-shadow:none;transform:none}
+.hmStep{border:2px solid var(--ink);border-radius:10px;color:#333}
+.hmStep i{background:#fff;color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;width:26px;height:26px}
+@media(max-width:700px){.top{height:auto}.title b{font-size:0}.tabs button{padding:8px 4px}.tabs button::before{display:none}.hmHero h1{font-size:38px}.prodBar input{padding:7px 12px}}
+
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></head>
 <body>
 <div class="top">
  <div class="title" id="homeBtn" role="link" tabindex="0" title="홈으로"><b>YBK Design Studio</b><span>라벨 · 상세페이지</span></div>
@@ -193,7 +249,8 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <div class="notice" id="loading"><div class="spinner"></div><span id="loadingText">불러오는 중…</span></div>
  <div class="notice" id="empty" hidden><strong id="emptyTitle"></strong><span id="emptyText"></span></div>
  <div class="homeView" id="homeView" hidden><div class="hmIn">
-  <div class="hmHero"><div><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
+  <div class="hmHero"><div><p class="hmKick">디자인 자동화 · DESIGN STUDIO</p><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
+  <div class="hmChecker"></div>
   <div class="hmCards" id="hmCards"></div>
   <div class="hmSteps">
    <div class="hmStep"><b><i>1</i>브랜드와 작업 고르기</b>위 카드에서 브랜드의 라벨·상세페이지·썸네일을 눌러요.</div>
@@ -323,6 +380,7 @@ BRANDS.forEach(b=>b.tools.thumb='thumb'); /* 썸네일은 사이트 안 도구�
 const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일'};const TOOL_ICONS={label:'🏷',detail:'📄',thumb:'🖼'};
 // 원래 도구의 상단 헤더는 통합 사이트 상단 바와 겹쳐서 숨김
 /* 휴대폰에서 도구 안: 한 줄 배치 + '미리보기 ↓ / 편집 ↑' 이동 버튼 (컴퓨터 화면에는 영향 없음) */
+const THEME_INJECT='<style>.panel,aside>section,.preview{border:2px solid #111!important;border-radius:10px!important}.panel>h2,aside>section>h2{border:1.5px solid #111!important;border-radius:6px!important;font-weight:800!important;letter-spacing:-.01em}button:not(.ybkJump){border:1.5px solid #111!important;border-radius:999px!important;font-weight:700!important}button:not(.ybkJump):not(.primary){color:#111!important}.logoChoices button[aria-pressed="true"]{background:#8ef05a!important;color:#111!important;border-width:2px!important}.logoChoices button[aria-pressed="false"]{background:#fff!important}.roleCard,.barcodeSettings,.fontAdvancedSettings,.markRole details,.workspaceToolbar,label.laundryChoice,.fontStatus{border:1.5px solid #111!important;border-radius:8px!important}.laundryChoice:has(input:checked){background:#8ef05a!important}html body .descriptionEditor{border:1.5px solid #111!important}textarea,select,input:not([type=checkbox]):not([type=file]):not([type=range]):not([type=color]){border:1.5px solid #111!important;border-radius:6px!important}aside details,#photos,#guideImages{border:1.5px solid #111!important;border-radius:8px!important}input[type=checkbox]{accent-color:#111}.toolbar{border:1.5px solid #111!important;border-radius:8px!important}</style>';
 const MOBILE_INJECT='<style>.ybkJump{display:none}@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)!important}aside{min-width:0!important;max-width:100%!important}.stage#previewStage{padding:12px!important;min-height:0!important}html body button.ybkJump,html body button.ybkJump:hover{display:block;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;font:700 14px Arial,sans-serif!important;padding:11px 16px!important;border-radius:999px!important;background:#111!important;color:#fff!important;border:0!important;box-shadow:0 3px 12px #0005}}</style><script>addEventListener("DOMContentLoaded",()=>{const m=document.querySelector("main");if(!m)return;if(matchMedia("(max-width:700px)").matches)setTimeout(()=>document.getElementById("zoomReset")?.click(),300);const ed=m.querySelector("aside"),tg=document.querySelector("#paper,#page"),pv=tg&&[...m.children].find(c=>c.contains(tg)&&c!==ed);if(!ed||!pv)return;const b=document.createElement("button");b.type="button";b.className="ybkJump";let on=false;const set=()=>{b.textContent=on?"편집 ↑":"미리보기 ↓"};set();b.onclick=()=>(on?ed:pv).scrollIntoView({behavior:"smooth",block:"start"});new IntersectionObserver(e=>{on=e[0].isIntersecting;set()},{threshold:.15}).observe(pv);document.body.append(b)})<\/script>';
 const HIDE_INNER_HEADER={label:'<style>body>header{display:none!important}.brandTabs{display:none!important}</style>',detail:'<style>body>header{display:none!important}body{background:#F4CD21!important}main{height:100vh!important;padding:26px;gap:26px;max-width:1450px;margin:auto}aside{background:transparent!important;border:0!important;padding:0!important}aside>section{background:#fff;border:0!important;border-radius:12px;padding:22px!important;margin-bottom:16px!important}aside>section>h2{background:#F4CD21;color:#000;padding:10px 12px;border-radius:5px;margin:0 0 16px;font-size:15px}.preview{background:#fff;border-radius:12px;padding:0 22px 22px!important}.preview .bar{background:#ffffffed!important;color:#000}.preview .bar small{color:#000}body{font-family:Arial,\'Malgun Gothic\',sans-serif!important;color:#000!important}aside label{font-size:12px;font-weight:700;color:#000}aside small{color:#000;font-size:12px;line-height:1.6}textarea,input:not([type=checkbox]):not([type=file]),select{border:1px solid #ccc!important;border-radius:5px!important;background:#fff}textarea{font-size:12px;line-height:1.6}button{background:#fff!important;color:#000!important;border:1px solid #c9c9c9!important;border-radius:6px!important;padding:10px 14px!important;font-size:13px!important}button:hover{background:#f6f6f6!important}button.primary{background:#F4CD21!important;border-color:#F4CD21!important;font-weight:700}button:disabled{opacity:.45}aside details,#photos{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:14px;background:#fff}aside details>summary{font-size:13px;font-weight:700}#photos>div+div,#guideImages>div+div,#steps>div+div{margin-top:12px}#photos label,#guideImages label{margin-top:0}#guideImages{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:10px}#steps{margin:10px 0}#photos button{margin-top:6px;padding:6px 10px!important;font-size:12px!important}input[type=checkbox]{accent-color:#222;width:15px;height:15px;vertical-align:-3px;margin-right:6px}aside>section label:has(#foodCheck){font-size:14px}#status{color:#ad2525;font-size:12px}@media(max-width:750px){main{padding:16px}}</style><script>document.addEventListener("DOMContentLoaded",()=>{const a=document.querySelector("aside");if(!a)return;const wrap=(title,nodes)=>{const sec=document.createElement("section"),h=document.createElement("h2");h.textContent=title;sec.append(h,...nodes);return sec};a.querySelectorAll(":scope>section").forEach(sec=>{if(sec.querySelector(":scope>h2"))return;const t=sec.querySelector("#showRenewal")?"리뉴얼 안내":sec.querySelector("#useGuide")?"사용방법":null;if(t){const h=document.createElement("h2");h.textContent=t;sec.prepend(h)}});const food=document.getElementById("foodCheck")?.closest("label");if(food){const next=food.nextSibling;a.insertBefore(wrap("표시 마크",[food]),next)}const hs=[...a.children].filter(e=>e.tagName==="H2");const btn=document.getElementById("jpg");if(hs.length&&btn){const h=hs[hs.length-1],t=h.textContent;const sec=wrap(t,[btn]);a.replaceChild(sec,h)}[...a.querySelectorAll(":scope>section>h2")].forEach((h,n)=>{h.textContent=String(n+1).padStart(2,"0")+"   "+h.textContent})})<\/script>'
 };
@@ -395,7 +453,7 @@ function show(){
   const f=document.createElement('iframe');
   f.title=brand.name+' '+TOOL_NAMES[state.tool];
   f.setAttribute('allow','local-fonts; clipboard-read; clipboard-write');
-  const inject=MOBILE_INJECT+(HIDE_INNER_HEADER[state.tool]||'').replace(/#F4CD21/g,brand.accent||'#F4CD21')+(state.tool==='detail'&&brand.accentInk==='#fff'?'<style>aside>section>h2,button.primary{color:#fff!important}</style>':'');
+  const inject=MOBILE_INJECT+(HIDE_INNER_HEADER[state.tool]||'').replace(/#F4CD21/g,brand.accent||'#F4CD21')+(state.tool==='detail'&&brand.accentInk==='#fff'?'<style>aside>section>h2,button.primary{color:#fff!important}</style>':'')+THEME_INJECT;
   const tool=state.tool;f.onload=()=>{setTimeout(async()=>{await syncInner(f,curBrand());if(want())$('loading').hidden=true;applyTo(state.brand,tool)},300)};
   f.srcdoc=html.replace(/<\/head>|<header/i,m=>inject+m);frames[key]=f;$('stage').append(f);
   f.hidden=!want();
