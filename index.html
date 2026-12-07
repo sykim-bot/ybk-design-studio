@@ -164,32 +164,6 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 
 /* ===== 테마: 명함 페이지 스타일 (검은 선·종이 배경·라임 포인트). 기능 없음, 모양만 ===== */
 :root{--paper:#ebe5d8;--ink:#111;--pt:#8ef05a;--mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
-html,body{background:var(--paper);font-family:'Inter','Pretendard','Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif}
-.top{background:var(--paper);border-bottom:2px solid var(--ink);height:66px}
-.title b{font-weight:900;font-size:22px;letter-spacing:-.045em;text-transform:uppercase}
-.title:hover b{text-decoration:none}.title:hover{background:#00000008}
-.title span{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px;background:#fff;align-self:center}
-.brandPick{border-left:0;padding-left:0}.brandPick label{font-family:var(--mono);font-size:11px;color:var(--ink);letter-spacing:.04em}
-.brandPick select{border:1.5px solid var(--ink);border-radius:999px;background:#fff;padding:6px 30px 6px 14px}
-.tabs{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0;gap:0;overflow:hidden}
-.tabs button{border-radius:0;color:var(--ink);font-weight:600;padding:10px 22px;border-right:1.5px solid var(--ink)}
-.tabs button:last-child{border-right:0}
-.tabs button::before{font-family:var(--mono);font-size:10.5px;font-weight:500;margin-right:7px;opacity:.8}
-#tab-label::before{content:'01'}#tab-detail::before{content:'02'}#tab-thumb::before{content:'03'}
-.tabs button:hover{background:#f3f0e8;color:var(--ink)}
-.tabs button[aria-selected="true"]{background:var(--pt);color:var(--ink);box-shadow:none;font-weight:800}
-.tabs button[aria-selected="true"]::before{content:attr(data-n)}
-#tab-label[aria-selected="true"]::before{content:'01 ▸'}#tab-detail[aria-selected="true"]::before{content:'02 ▸'}#tab-thumb[aria-selected="true"]::before{content:'03 ▸'}
-.prodBar{background:var(--paper);border-bottom:2px solid var(--ink);padding:9px 20px}
-.prodBar label{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;font-weight:600}
-.prodBar input{border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;background:#fff}
-.prodBar button{border:1.5px solid var(--ink);border-radius:999px;background:var(--pt);color:var(--ink)}
-.prodBar button.ghost{background:#fff;border-color:var(--ink);font-weight:700}
-.prodBar button.ghost:hover{background:var(--pt)}
-.prodBar button:disabled{opacity:.4}
-.spinner{border-color:#d6cfbf;border-top-color:var(--pt)}
-.photoDrawer{border-left:2px solid var(--ink)}
-.connDlg{border:2px solid var(--ink);border-radius:10px}.connDlg input{border:1.5px solid var(--ink)}
 /* 홈 */
 .homeView{background:var(--paper)}
 .hmKick{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin:0 0 6px}
@@ -210,7 +184,7 @@ html,body{background:var(--paper);font-family:'Inter','Pretendard','Apple SD Got
 .hmSoon:hover{box-shadow:none;transform:none}
 .hmStep{border:2px solid var(--ink);border-radius:10px;color:#333}
 .hmStep i{background:#fff;color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;width:26px;height:26px}
-@media(max-width:700px){.top{height:auto}.title b{font-size:0}.tabs button{padding:8px 4px}.tabs button::before{display:none}.hmHero h1{font-size:38px}.prodBar input{padding:7px 12px}}
+@media(max-width:700px){.hmHero h1{font-size:38px}}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></head>
 <body>
