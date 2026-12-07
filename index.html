@@ -188,12 +188,6 @@ html,body{background:var(--paper);font-family:'Inter','Pretendard','Apple SD Got
 .prodBar button.ghost:hover{background:var(--pt)}
 .prodBar button:disabled{opacity:.4}
 .spinner{border-color:#d6cfbf;border-top-color:var(--pt)}
-.notice{background:var(--paper)}
-.thSide{border:2px solid var(--ink);border-radius:10px}
-.thSide h2{font-weight:900;letter-spacing:-.02em}
-.thSide button{border:1.5px solid var(--ink)!important;border-radius:999px!important;background:#fff;color:var(--ink);font-weight:700}
-.thSide button.primary{background:var(--accent)!important;color:var(--accentInk)!important}#thCanvas{outline:2px solid var(--ink);border-radius:4px}
-.thSide input[type=range]{accent-color:var(--ink)}
 .photoDrawer{border-left:2px solid var(--ink)}
 .connDlg{border:2px solid var(--ink);border-radius:10px}.connDlg input{border:1.5px solid var(--ink)}
 /* 홈 */
@@ -453,7 +447,7 @@ function show(){
   const f=document.createElement('iframe');
   f.title=brand.name+' '+TOOL_NAMES[state.tool];
   f.setAttribute('allow','local-fonts; clipboard-read; clipboard-write');
-  const inject=MOBILE_INJECT+(HIDE_INNER_HEADER[state.tool]||'').replace(/#F4CD21/g,brand.accent||'#F4CD21')+(state.tool==='detail'&&brand.accentInk==='#fff'?'<style>aside>section>h2,button.primary{color:#fff!important}</style>':'')+THEME_INJECT;
+  const inject=MOBILE_INJECT+(HIDE_INNER_HEADER[state.tool]||'').replace(/#F4CD21/g,brand.accent||'#F4CD21')+(state.tool==='detail'&&brand.accentInk==='#fff'?'<style>aside>section>h2,button.primary{color:#fff!important}</style>':'');
   const tool=state.tool;f.onload=()=>{setTimeout(async()=>{await syncInner(f,curBrand());if(want())$('loading').hidden=true;applyTo(state.brand,tool)},300)};
   f.srcdoc=html.replace(/<\/head>|<header/i,m=>inject+m);frames[key]=f;$('stage').append(f);
   f.hidden=!want();

@@ -341,7 +341,7 @@ function compactLaundrySpacing(){
 
 const $=id=>document.getElementById(id),keys=['laundry','logoVariant','autoBodyLeading','food','recycleSymbolWidth','size','productName','english','korean','copy','barcodeWidth','recycle','font','englishSize','koreanSize','titleGap','titleOffset','titleSpacing','fontSize','lineHeight','tracking','bodyScale','paddingY'];
 const DEFAULT_RECYCLE='data:image/png;base64,B4';
-const FOOD_ICON='data:image/svg+xml;base64,B7',FOOD_TEXT='data:image/svg+xml;base64,B6';
+const FOOD_ICON='data:image/svg+xml;base64,B6',FOOD_TEXT='data:image/svg+xml;base64,B7';
 let zoom=150;
 let sections=[];
 let assets={barcode:null,recycle:DEFAULT_RECYCLE,barcodeEPS:null},imageMeta={recycle:{w:206,h:332,symbolWidth:202}},loadedFonts={english:null,korean:null,body:null,heading:null},detectedNames={english:'',korean:'',body:'',heading:''},fontChecking=false,fontProbeId=0,loading=0;
