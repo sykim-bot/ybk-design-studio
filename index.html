@@ -167,15 +167,15 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 /* 홈 */
 .homeView{background:var(--paper)}
 .hmKick{font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin:0 0 6px}
-.hmHero h1{font-size:64px;font-weight:900;letter-spacing:-.05em;text-transform:uppercase;line-height:.95}
+.hmHero h1{font-size:44px;font-weight:900;letter-spacing:.01em;text-transform:uppercase;line-height:.95}
 .hmHero p{color:var(--ink)}
 .hmHero .hmLast{background:var(--ink);border:2px solid var(--ink);border-radius:999px}
 .hmHero .hmLast:hover{background:var(--pt);color:var(--ink);opacity:1}
 .hmChecker{height:18px;margin:-12px 0 30px;border-top:2px solid var(--ink);background:linear-gradient(90deg,var(--pt) 0 22%,transparent 22%),repeating-conic-gradient(var(--pt) 0 25%,transparent 0 50%) 0 0/18px 18px;-webkit-mask:linear-gradient(90deg,#000 50%,transparent 95%);mask:linear-gradient(90deg,#000 50%,transparent 95%)}
 .hmCard{border:2px solid var(--ink);border-radius:10px}
 .hmCard:hover{box-shadow:5px 5px 0 var(--ink);transform:translate(-2px,-2px)}
-.hmBand{border-bottom:2px solid var(--ink)}
-.hmBand img{border:1.5px solid var(--ink);box-shadow:none}
+.hmBand{border-bottom:0}
+.hmBand img{border:0;box-shadow:none}
 .hmBody h2{font-weight:900}
 .hmBody h2 small{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .hmTools button{border:1.5px solid var(--ink);border-radius:8px;font-weight:700}
@@ -184,7 +184,7 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 .hmSoon:hover{box-shadow:none;transform:none}
 .hmStep{border:2px solid var(--ink);border-radius:10px;color:#333}
 .hmStep i{background:#fff;color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;width:26px;height:26px}
-@media(max-width:700px){.hmHero h1{font-size:38px}}
+@media(max-width:700px){.hmHero h1{font-size:30px}}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></head>
 <body>
@@ -217,7 +217,7 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <div class="notice" id="loading"><div class="spinner"></div><span id="loadingText">불러오는 중…</span></div>
  <div class="notice" id="empty" hidden><strong id="emptyTitle"></strong><span id="emptyText"></span></div>
  <div class="homeView" id="homeView" hidden><div class="hmIn">
-  <div class="hmHero"><div><p class="hmKick">디자인 자동화 · DESIGN STUDIO</p><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
+  <div class="hmHero"><div><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
   <div class="hmChecker"></div>
   <div class="hmCards" id="hmCards"></div>
   <div class="hmSteps">
