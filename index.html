@@ -442,7 +442,7 @@ $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim(
    res.append(box)}
  }catch(err){if(run===hmRun)info.innerHTML='<span class="warn">'+escH(err.message)+'</span>'}finally{if(run===hmRun)$('hmGo').disabled=false}};
 function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';show()}
+function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';hmRun++;$('hmQ').value='';$('hmRes').replaceChildren();$('hmGo').disabled=false;$('hmSInfo').textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';show();$('homeView').scrollTop=0}
 $('homeBtn').onclick=goHome;$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 function show(){
  const brand=BRANDS.find(b=>b.id===state.brand);brandSel.value=brand.id;
