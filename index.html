@@ -186,6 +186,32 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 .hmStep i{background:#fff;color:var(--ink);border:1.5px solid var(--ink);font-family:var(--mono);font-size:11px;width:26px;height:26px}
 @media(max-width:700px){.hmHero h1{font-size:30px}}
 
+/* 홈: 드라이브 제품 검색 */
+.hmSearch{display:flex;gap:8px;margin:0 0 14px}
+.hmSearch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.hmSearch button{font:inherit;font-size:14px;font-weight:800;padding:0 22px;border:2px solid var(--ink);border-radius:999px;background:var(--pt);color:var(--ink);cursor:pointer}
+.hmSearch button:disabled{opacity:.5;cursor:wait}
+.hmSInfo{font-size:13px;color:#555;margin:0 0 14px;min-height:1em}
+.hmSInfo .warn{color:#ad2525}
+.hmRes{display:flex;flex-direction:column;gap:14px;margin-bottom:30px}
+.hmRes:empty{display:none}
+.hmProd{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:16px 18px}
+.hmProd header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.hmProd header b{font-size:17px;font-weight:900}
+.hmProd header small{font-family:var(--mono);font-size:11px;color:#666}
+.hmProd header a{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink)}
+.hmRow{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.hmRow>span{flex:none;width:72px;font-size:12px;font-weight:800;padding-top:4px}
+.hmImgs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hmImgs a{flex:none;display:block;border:1.5px solid #ddd;border-radius:6px;overflow:hidden;background:#f6f6f3;text-decoration:none;color:#444}
+.hmImgs a:hover{border-color:var(--ink)}
+.hmImgs img{display:block;object-fit:cover;object-position:top}
+.hmImgs .th img{width:110px;height:110px}
+.hmImgs .dt img{width:110px;height:170px}
+.hmImgs em{display:block;font-style:normal;font-size:10px;padding:3px 5px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmNone{font-size:12px;color:#888;padding-top:4px}
+@media(max-width:700px){.hmSearch button{padding:0 16px}.hmRow{flex-direction:column;gap:4px}.hmRow>span{width:auto}}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></head>
 <body>
 <div class="top">
@@ -219,6 +245,9 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <div class="homeView" id="homeView" hidden><div class="hmIn">
   <div class="hmHero"><div><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
   <div class="hmChecker"></div>
+  <form class="hmSearch" id="hmSearch" autocomplete="off"><input id="hmQ" type="search" placeholder="드라이브에서 제품 찾기 · 예) 치약걸이" aria-label="제품 이름"><button type="submit" id="hmGo">찾기</button></form>
+  <p class="hmSInfo" id="hmSInfo">제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.</p>
+  <div class="hmRes" id="hmRes"></div>
   <div class="hmCards" id="hmCards"></div>
   <div class="hmSteps">
    <div class="hmStep"><b><i>1</i>브랜드와 작업 고르기</b>위 카드에서 브랜드의 라벨·상세페이지·썸네일을 눌러요.</div>
@@ -390,6 +419,29 @@ function renderHome(){
  const lb=$('hmLast');const lw=lastWork&&BRANDS.find(x=>x.id===lastWork.brand);lb.hidden=!lw;
  if(lw){lb.textContent='이어서 하기 · '+lw.name.split(' ')[0]+' '+TOOL_NAMES[lastWork.tool]+' →';lb.onclick=()=>{state.brand=lw.id;state.tool=lastWork.tool;show()}}
 }
+
+/* ---------- 홈: 드라이브에서 제품 찾기 (상세페이지·썸네일) ---------- */
+let hmRun=0;
+$('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim();const info=$('hmSInfo'),res=$('hmRes');
+ if(!q){info.textContent='찾을 제품 이름을 넣어 주세요.';return}
+ const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||'')){info.innerHTML='<span class="warn">드라이브 연결이 설정되지 않았어요.</span>';return}
+ const run=++hmRun;res.replaceChildren();$('hmGo').disabled=true;info.innerHTML='<span class="spin"></span> 드라이브에서 ‘'+escH(q)+'’ 찾는 중… (20초쯤 걸릴 수 있어요)';
+ try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(q)+'&key='+encodeURIComponent(c.key));if(run!==hmRun)return;
+  if(!d||!d.ok)throw Error(d&&d.error||'응답이 없어요');
+  if(d.products===undefined)throw Error('앱스 스크립트가 아직 검색 기능 없는 예전 버전이에요. 새 버전으로 배포해 주세요.');
+  if(!d.products.length){info.textContent='‘'+q+'’ 폴더에서 상세페이지·썸네일 이미지를 찾지 못했어요. 이름 일부만 넣어 보세요.';return}
+  info.textContent='제품 '+d.products.length+'개를 찾았어요'+(d.more?' (더 있어요, 이름을 더 자세히 넣어 보세요)':'')+'. 사진을 누르면 드라이브에서 열려요.';
+  for(const p of d.products){const box=document.createElement('article');box.className='hmProd';
+   const hd=document.createElement('header'),b=document.createElement('b'),sm=document.createElement('small'),a=document.createElement('a');
+   b.textContent=p.name;sm.textContent=p.parent||'';a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(p.id);a.target='_blank';a.rel='noopener';a.textContent='폴더 열기 ↗';hd.append(b,sm,a);box.append(hd);
+   for(const [k,label,cls] of [['thumbs','썸네일','th'],['details','상세페이지','dt']]){const row=document.createElement('div');row.className='hmRow';const l=document.createElement('span');l.textContent=label+' '+p[k].length;const imgs=document.createElement('div');imgs.className='hmImgs';
+    if(!p[k].length){const n=document.createElement('span');n.className='hmNone';n.textContent='없음';imgs.append(n)}
+    for(const im of p[k]){const x=document.createElement('a');x.className=cls;x.href='https://drive.google.com/file/d/'+encodeURIComponent(im.id)+'/view';x.target='_blank';x.rel='noopener';x.title=(im.path||'')+im.name;
+     const i=document.createElement('img');i.loading='lazy';i.alt=im.name;if(im.thumb)i.src=im.thumb;const t=document.createElement('em');t.textContent=im.name;x.append(i,t);imgs.append(x)}
+    row.append(l,imgs);box.append(row)}
+   res.append(box)}
+ }catch(err){if(run===hmRun)info.innerHTML='<span class="warn">'+escH(err.message)+'</span>'}finally{if(run===hmRun)$('hmGo').disabled=false}};
+function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';show()}
 $('homeBtn').onclick=goHome;$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 function show(){
