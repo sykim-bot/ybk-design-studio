@@ -209,6 +209,7 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 .hmImgs .th img{width:110px;height:110px}
 .hmImgs .dt img{width:110px;height:170px}
 .hmImgs em{display:block;font-style:normal;font-size:10px;padding:3px 5px;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmTile{flex:none;display:flex;flex-direction:column;gap:5px}.hmImgs a.hmDl{display:block;text-align:center;font-size:12px;font-weight:800;padding:6px 0;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink)}.hmImgs a.hmDl:hover{background:var(--pt);border-color:var(--ink)}
 .hmNone{font-size:12px;color:#888;padding-top:4px}
 @media(max-width:700px){.hmSearch button{padding:0 16px}.hmRow{flex-direction:column;gap:4px}.hmRow>span{width:auto}}
 
@@ -430,14 +431,14 @@ $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim(
   if(!d||!d.ok)throw Error(d&&d.error||'응답이 없어요');
   if(d.products===undefined)throw Error('앱스 스크립트가 아직 검색 기능 없는 예전 버전이에요. 새 버전으로 배포해 주세요.');
   if(!d.products.length){info.textContent='‘'+q+'’ 폴더에서 상세페이지·썸네일 이미지를 찾지 못했어요. 이름 일부만 넣어 보세요.';return}
-  info.textContent='제품 '+d.products.length+'개를 찾았어요'+(d.more?' (더 있어요, 이름을 더 자세히 넣어 보세요)':'')+'. 사진을 누르면 드라이브에서 열려요.';
+  info.textContent='제품 '+d.products.length+'개를 찾았어요'+(d.more?' (더 있어요, 이름을 더 자세히 넣어 보세요)':'')+'. 사진을 누르면 드라이브에서 열리고, ⬇ 다운로드로 바로 받을 수 있어요.';
   for(const p of d.products){const box=document.createElement('article');box.className='hmProd';
    const hd=document.createElement('header'),b=document.createElement('b'),sm=document.createElement('small'),a=document.createElement('a');
    b.textContent=p.name;sm.textContent=p.parent||'';a.href='https://drive.google.com/drive/folders/'+encodeURIComponent(p.id);a.target='_blank';a.rel='noopener';a.textContent='폴더 열기 ↗';hd.append(b,sm,a);box.append(hd);
    for(const [k,label,cls] of [['thumbs','썸네일','th'],['details','상세페이지','dt']]){const row=document.createElement('div');row.className='hmRow';const l=document.createElement('span');l.textContent=label+' '+p[k].length;const imgs=document.createElement('div');imgs.className='hmImgs';
     if(!p[k].length){const n=document.createElement('span');n.className='hmNone';n.textContent='없음';imgs.append(n)}
     for(const im of p[k]){const x=document.createElement('a');x.className=cls;x.href='https://drive.google.com/file/d/'+encodeURIComponent(im.id)+'/view';x.target='_blank';x.rel='noopener';x.title=(im.path||'')+im.name;
-     const i=document.createElement('img');i.loading='lazy';i.alt=im.name;if(im.thumb)i.src=im.thumb;const t=document.createElement('em');t.textContent=im.name;x.append(i,t);imgs.append(x)}
+     const i=document.createElement('img');i.loading='lazy';i.alt=im.name;if(im.thumb)i.src=im.thumb;const t=document.createElement('em');t.textContent=im.name;x.append(i,t);const w=document.createElement('div');w.className='hmTile';const dl=document.createElement('a');dl.className='hmDl';dl.href='https://drive.google.com/uc?export=download&id='+encodeURIComponent(im.id);dl.target='_blank';dl.rel='noopener';dl.textContent='⬇ 다운로드';dl.title=im.name+' 다운로드';w.append(x,dl);imgs.append(w)}
     row.append(l,imgs);box.append(row)}
    res.append(box)}
  }catch(err){if(run===hmRun)info.innerHTML='<span class="warn">'+escH(err.message)+'</span>'}finally{if(run===hmRun)$('hmGo').disabled=false}};
