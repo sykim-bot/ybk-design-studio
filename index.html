@@ -391,7 +391,7 @@ if(typeof module!=='undefined')module.exports=YbkParser;
 const BRANDS=[
  {id:'saloom',name:'살룸 (Saloom)',accent:'#F4CD21',mark:'src-saloom-mark',tools:{label:'src-label',detail:'src-saloom-detail'},innerBrand:'saloom',docs:{label:'10FzsUm3X3n1wTxy6sQoYr3QAOPwRzFydLznw0_4jeVk',detail:'1WDGqQB9jz384eGYIIJnXsi003zpPrQ3_LoUXKXhbfmU'}},
  {id:'akeiby',name:'아케이바이 (Akeiby)',accent:'#1C2854',accentInk:'#fff',mark:'src-akeiby-mark',wideMark:true,tools:{label:'src-label',detail:'src-akeiby-detail'},innerBrand:'akeiby',docs:{label:'1-pm_WSq4nvHJm-4inUVxFsXpems0gMxGu4bGvVX49y4',detail:'1s7z0jCjI8RgE3LdC6en1i2-Er6lqw03bNmBmuklSbfw'},koFirst:true},
- {id:'simpleef',name:'심플리프 (Simpleef)',accent:'#114a36',accentInk:'#fff',mark:'src-simpleef-mark',wideMark:true,tools:{label:'src-simpleef-label',detail:'src-simpleef-detail'},koFirst:true,docs:{label:'1h2yZYKjmHbuGsV8UgMXrTixyNrLK-MvwlQr8aU6IWVA',detail:'1wrr269WWmMHjFz-a2PgrPFSQNZzVfY8JlGjKONY5wnA'},saveRoot:'1LF9Eu4eOuBYBwF0PDngIghmoWivg7R90',saveName:'심플리프'/* 파일 이름: 심플리프_상세페이지_제품명.jpg */ /* 상세페이지 드라이브 저장: 이 브랜드 폴더 안에서 제품 이름이 맞는 폴더를 골라요 */},
+ {id:'simpleef',name:'심플리프 (Simpleef)',accent:'#114a36',accentInk:'#fff',mark:'src-simpleef-mark',wideMark:true,tools:{label:'src-simpleef-label',detail:'src-simpleef-detail'},koFirst:true,docs:{label:'1h2yZYKjmHbuGsV8UgMXrTixyNrLK-MvwlQr8aU6IWVA',detail:'1wrr269WWmMHjFz-a2PgrPFSQNZzVfY8JlGjKONY5wnA'}},
 ];
 BRANDS.forEach(b=>b.tools.thumb='thumb'); /* 썸네일은 사이트 안 도구라 모든 브랜드 공통 */
 const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일'};const TOOL_ICONS={label:'🏷',detail:'📄',thumb:'🖼'};
@@ -470,10 +470,11 @@ function upMsg(h){$('upMsg').innerHTML=h}
 async function upCandidates(product){
  const box=$('upCands');box.replaceChildren();const c=conn();const last=readJSON(upKey());
  const add=(id,name,sub,checked)=>{if(box.querySelector('input[value="'+id+'"]'))return;const l=document.createElement('label'),r=document.createElement('input'),t=document.createElement('span'),sm=document.createElement('small');r.type='radio';r.name='upF';r.value=id;r.checked=!!checked;t.textContent=name;sm.textContent=sub||'';l.append(r,t,sm);box.append(l)};
- const b=curBrand();
- if(b&&b.saveRoot&&product){ /* 브랜드 폴더가 정해진 브랜드: 그 안에서 제품 이름이 맞는 폴더를 찾아 미리 골라 둬요 */
-  let d=null;try{d=await jsonp(c.scriptUrl+'?match='+encodeURIComponent(product)+'&root='+encodeURIComponent(b.saveRoot)+'&key='+encodeURIComponent(c.key))}catch(e){}
-  if(!d||!d.ok){if(last&&last.id)add(last.id,last.name,'지난번 폴더',true);return d&&d.error?'<span class="warn">'+escH(d.error)+'</span>':''}
+ /* 파일 이름·브랜드 폴더 규칙은 앱스 스크립트(SAVE_RULES)에 있어요: 바꿀 땐 거기서 고치고 재배포 */
+ let d=null;try{d=await jsonp(c.scriptUrl+'?saveRule='+encodeURIComponent(state.brand)+'&product='+encodeURIComponent(product||'')+'&key='+encodeURIComponent(c.key))}catch(e){}
+ if(d&&d.ok&&d.name&&upJob&&$('upName').value===upJob.name){upJob.name=d.name;$('upName').value=d.name}
+ if(d&&d.ok&&d.root&&product){ /* 브랜드 폴더가 정해진 브랜드: 그 안에서 제품 이름이 맞는 폴더를 미리 골라 둬요 */
+  d.root=d.rootName||'브랜드';
   const strong=d.matches.filter(m=>m.score>=80);
   for(const m of d.matches)add(m.id,m.name,m.score>=100?'제품 이름 일치':m.score>=80?'이름 일부 일치':'비슷한 이름',m===strong[0]);
   if(!strong.length){
@@ -491,7 +492,6 @@ async function upCandidates(product){
  }catch(e){}
 }
 window.ybkDriveSave=async job=>{
- const sb=curBrand();if(sb&&sb.saveName){const pn=(job.product||'').replace(/살룸|아케이바이|심플리프|사뮤르/g,' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();job.name=sb.saveName+'_상세페이지'+(pn?'_'+pn:'')+'.jpg'}
  upJob=job;$('upName').value=job.name;$('upLink').value='';upMsg('');$('upGo').disabled=false;
  $('upDlg').showModal();upMsg('<span class="spin"></span> 비슷한 제품 폴더를 찾는 중…');
  const note=await upCandidates(job.product);if(!$('upGo').disabled)upMsg(note||($('upCands').children.length?'':'폴더 링크를 붙여넣어 주세요.'));
@@ -506,7 +506,7 @@ $('upGo').onclick=async()=>{
  try{
   const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=()=>no(Error('파일을 읽지 못했어요'));fr.readAsDataURL(upJob.blob)});
   const token='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-  await fetch(c.scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,token,folder:id==='new'?'':id,newIn:id==='new'?(curBrand()||{}).saveRoot||'':'',newName,name:$('upName').value.trim()||upJob.name,data})});
+  await fetch(c.scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,token,folder:id==='new'?'':id,brand:state.brand,newName,name:$('upName').value.trim()||upJob.name,data})});
   let r=null;for(let i=0;i<45&&!r;i++){await new Promise(s=>setTimeout(s,i?2000:1000));const d=await jsonp(c.scriptUrl+'?saved='+token+'&key='+encodeURIComponent(c.key));
    if(d&&!('done' in d))throw Error('앱스 스크립트가 아직 저장 기능 없는 예전 버전이에요. 새 버전으로 배포해 주세요.');if(d&&d.done)r=d}
   if(!r)throw Error('90초 동안 결과가 오지 않았어요. 드라이브를 확인해 주세요.');
