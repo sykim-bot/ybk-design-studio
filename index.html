@@ -213,6 +213,15 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
 .hmNone{font-size:12px;color:#888;padding-top:4px}
 @media(max-width:700px){.hmSearch button{padding:0 16px}.hmRow{flex-direction:column;gap:4px}.hmRow>span{width:auto}}
 
+/* 드라이브에 저장 창 */
+.upCands{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;max-height:220px;overflow:auto}
+.upCands:empty{display:none}.upCands input{width:auto!important;flex:none;margin:0;padding:0}.upCands span{flex:1}
+.upCands label{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer}
+.upCands label:has(input:checked){border-color:var(--ink);background:#f6f6f2}
+.upCands small{font-weight:400;color:var(--muted);margin-left:auto;font-size:11px}
+.upMsg{font-size:13px;min-height:1.2em;margin:10px 0 0;line-height:1.5}
+.upMsg .warn{color:#ad2525}.upMsg a{font-weight:700;color:var(--ink)}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></head>
 <body>
 <div class="top">
@@ -232,6 +241,16 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <button type="button" class="ghost" id="photoBtn"><span>🖼</span><span class="btx"> 드라이브 사진</span></button>
  <button type="button" class="ghost" id="prodSettings"><span>⚙</span><span class="btx"> 연결 설정</span></button>
 </div>
+<dialog id="upDlg" class="connDlg upDlg">
+ <h3>드라이브에 저장</h3>
+ <p class="hint">상세페이지 JPG를 회사 공유 드라이브에 새 파일로 올려요. 한 번 고른 폴더는 기억해요.</p>
+ <label for="upName">파일 이름</label><input id="upName">
+ <label>저장할 제품 폴더</label>
+ <div id="upCands" class="upCands"></div>
+ <input id="upLink" placeholder="또는 드라이브 폴더 링크 붙여넣기 (…/folders/…)">
+ <p class="upMsg" id="upMsg"></p>
+ <div class="dlgBtns"><button type="button" class="ghost" id="upCancel">닫기</button><button type="button" id="upGo">저장</button></div>
+</dialog>
 <dialog id="connDlg" class="connDlg">
  <h3>구글 슬라이드 연결</h3>
  <p class="hint">처음 한 번만 설정하면 돼요. 앱스 스크립트 웹 앱 주소와 연결 키예요.</p>
@@ -443,6 +462,45 @@ $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim(
    res.append(box)}
  }catch(err){if(run===hmRun)info.innerHTML='<span class="warn">'+escH(err.message)+'</span>'}finally{if(run===hmRun)$('hmGo').disabled=false}};
 function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ---------- 상세페이지 → 드라이브에 저장 (도구 안 버튼이 부른 뒤, 앱스 스크립트 doPost로 올림) ---------- */
+let upJob=null;
+function upKey(){return 'saveFolder.'+state.brand}
+function upMsg(h){$('upMsg').innerHTML=h}
+async function upCandidates(product){
+ const box=$('upCands');box.replaceChildren();const c=conn();const last=readJSON(upKey());
+ const add=(id,name,sub,checked)=>{if(box.querySelector('input[value="'+id+'"]'))return;const l=document.createElement('label'),r=document.createElement('input'),t=document.createElement('span'),sm=document.createElement('small');r.type='radio';r.name='upF';r.value=id;r.checked=!!checked;t.textContent=name;sm.textContent=sub||'';l.append(r,t,sm);box.append(l)};
+ if(last&&last.id)add(last.id,last.name,'지난번 폴더',true);
+ const words=(product||'').replace(/살룸|아케이바이|심플리프|사뮤르|[()\[\]_\-]/g,' ').split(/\s+/).filter(w=>w.length>1).slice(0,2);
+ if(!words.length)return;
+ try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(words.join(' '))+'&key='+encodeURIComponent(c.key));
+  if(d&&d.ok&&d.products)for(const p of d.products)add(p.id,p.name,p.parent,!box.querySelector('input:checked'));
+ }catch(e){}
+}
+window.ybkDriveSave=async job=>{
+ upJob=job;$('upName').value=job.name;$('upLink').value='';upMsg('');$('upGo').disabled=false;
+ $('upDlg').showModal();upMsg('<span class="spin"></span> 비슷한 제품 폴더를 찾는 중…');
+ await upCandidates(job.product);if(!$('upGo').disabled)upMsg($('upCands').children.length?'':'폴더 링크를 붙여넣어 주세요.');
+};
+$('upCancel').onclick=()=>$('upDlg').close();
+$('upGo').onclick=async()=>{
+ if(!upJob)return;const c=conn();
+ let id=parseFolder($('upLink').value.trim()||''),name='';
+ if(!id){const r=$('upCands').querySelector('input:checked');if(r){id=r.value;name=r.parentElement.querySelector('span').textContent}}
+ if(!id){upMsg('<span class="warn">저장할 폴더를 고르거나 폴더 링크를 붙여넣어 주세요.</span>');return}
+ $('upGo').disabled=true;upMsg('<span class="spin"></span> 드라이브에 올리는 중… (10~30초)');
+ try{
+  const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=()=>no(Error('파일을 읽지 못했어요'));fr.readAsDataURL(upJob.blob)});
+  const token='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  await fetch(c.scriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,token,folder:id,name:$('upName').value.trim()||upJob.name,data})});
+  let r=null;for(let i=0;i<45&&!r;i++){await new Promise(s=>setTimeout(s,i?2000:1000));const d=await jsonp(c.scriptUrl+'?saved='+token+'&key='+encodeURIComponent(c.key));
+   if(d&&!('done' in d))throw Error('앱스 스크립트가 아직 저장 기능 없는 예전 버전이에요. 새 버전으로 배포해 주세요.');if(d&&d.done)r=d}
+  if(!r)throw Error('90초 동안 결과가 오지 않았어요. 드라이브를 확인해 주세요.');
+  if(!r.ok)throw Error(r.error);
+  writeJSON(upKey(),{id,name:name||r.folder});
+  upMsg('저장했어요 → <b>'+escH(r.folder)+'</b> 폴더에 <b>'+escH(r.name)+'</b><br><a href="'+encodeURI(r.url)+'" target="_blank" rel="noopener">파일 보기 ↗</a> · <a href="'+encodeURI(r.folderUrl)+'" target="_blank" rel="noopener">폴더 열기 ↗</a>');
+ }catch(e){upMsg('<span class="warn">'+escH(e.message)+'</span>');$('upGo').disabled=false}
+};
 function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';hmRun++;$('hmQ').value='';$('hmRes').replaceChildren();$('hmGo').disabled=false;$('hmSInfo').textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';show();$('homeView').scrollTop=0}
 $('homeBtn').onclick=goHome;$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 function show(){
