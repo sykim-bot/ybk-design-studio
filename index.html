@@ -472,8 +472,34 @@ async function hmFetchMiss(){const batch=hmMiss.splice(0,24);if(!batch.length)re
  try{const d=await jsonp(c.scriptUrl+'?thumbs='+batch.map(b=>b[1]).join(',')+'&key='+encodeURIComponent(c.key));
   for(const [img,id] of batch)if(d&&d.thumbs&&d.thumbs[id])img.src=d.thumbs[id]}catch(e){}
  if(hmMiss.length)hmFetchMiss()}
+/* 제품 목록(미리 만들어 둔 것): 한 번 받아 두고, 글자를 칠 때마다 바로 찾음. 1시간 지나면 뒤에서 새로 받음 */
+const HM_INDEX='ybk.hmIndex.v1',HM_INDEX_AGE=60*60*1000;let hmIndex=null,hmIndexLoading=null;
+try{hmIndex=JSON.parse(localStorage.getItem(HM_INDEX)||'null')}catch(e){hmIndex=null}
+function hmIndexLoad(force){const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||''))return null;
+ if(!force&&hmIndex&&Date.now()-hmIndex.fetched<HM_INDEX_AGE)return null;if(hmIndexLoading)return hmIndexLoading;
+ hmIndexLoading=jsonp(c.scriptUrl+'?index=1&key='+encodeURIComponent(c.key)).then(d=>{if(!d||!d.ok||!d.products)return;
+  hmIndex={fetched:Date.now(),built:d.built,products:d.products};try{localStorage.setItem(HM_INDEX,JSON.stringify(hmIndex))}catch(e){}
+  // 목록 자체가 1시간 넘게 오래됐으면 드라이브에서 다시 만들어 두게 함 (다음에 받을 때 반영)
+  if(Date.now()-d.built>HM_INDEX_AGE)jsonp(c.scriptUrl+'?reindex=1&key='+encodeURIComponent(c.key)).catch(()=>{});
+  if($('hmQ').value.trim())hmLive()}).catch(()=>{}).finally(()=>{hmIndexLoading=null});return hmIndexLoading}
+const hmNorm=t=>String(t||'').toLowerCase().replace(/[\s_\-·.,()\[\]]/g,'');
+function hmFind(q){if(!hmIndex)return null;const words=q.split(/\s+/).map(hmNorm).filter(Boolean);if(!words.length)return null;const full=words.join('');
+ const hit=hmIndex.products.filter(p=>{const n=hmNorm(p.name),b=hmNorm(p.parent);return words.every(w=>n.includes(w)||b.includes(w))});
+ hit.sort((a,b)=>(hmNorm(b.name)===full)-(hmNorm(a.name)===full)||(hmNorm(a.name).startsWith(full)?0:1)-(hmNorm(b.name).startsWith(full)?0:1)||b.updated-a.updated);
+ return {products:hit.slice(0,8),more:hit.length>8,total:hit.length}}
+function hmBuiltText(){if(!hmIndex)return'';return ' (제품 목록 기준: '+hmAgo(hmIndex.built)+')'}
+let hmTypeT=0,hmLastLive='';
+function hmLive(){const q=$('hmQ').value.trim(),info=$('hmSInfo'),res=$('hmRes');if(q===hmLastLive)return;hmLastLive=q;
+ if(!q){res.replaceChildren();info.textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';return}
+ const d=hmFind(q);if(!d)return;
+ if(d.products.length){++hmRun;hmDraw(d,res);info.textContent='제품 '+d.total+'개'+(d.more?' 중 최근 8개':'')+'를 찾았어요'+hmBuiltText()+'. 사진을 누르면 드라이브에서 열리고, ⬇ 다운로드로 바로 받을 수 있어요.'}
+ else{res.replaceChildren();info.textContent='제품 목록에 ‘'+q+'’가 없어요. 찾기를 누르면 드라이브 전체에서 직접 찾아볼게요.'}}
+$('hmQ').addEventListener('input',()=>{clearTimeout(hmTypeT);hmTypeT=setTimeout(hmLive,90)});
+$('hmQ').addEventListener('focus',()=>hmIndexLoad());
+setTimeout(()=>hmIndexLoad(),0); // 아래쪽 연결 설정(CONNECT_DEFAULT)이 준비된 뒤에 받기
 $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim();const info=$('hmSInfo'),res=$('hmRes');
  if(!q){info.textContent='찾을 제품 이름을 넣어 주세요.';return}
+ const fromIndex=hmFind(q);if(fromIndex&&fromIndex.products.length){hmLastLive='';hmLive();return} // 목록에 있으면 바로, 없으면 드라이브에서 직접 찾음
  const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||'')){info.innerHTML='<span class="warn">드라이브 연결이 설정되지 않았어요.</span>';return}
  const run=++hmRun;const hit=hmGet(q);
  if(hit&&hit.d.products.length){hmDraw(hit.d,res);info.innerHTML=escH(hmFoundText(q,hit.d))+' <span class="hmFresh"><span class="spin"></span> '+hmAgo(hit.t)+' 찾은 결과예요 · 드라이브에서 새로 확인 중…</span>'}
