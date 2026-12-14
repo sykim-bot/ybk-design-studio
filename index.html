@@ -138,6 +138,10 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 .hmIn{max-width:1080px;margin:0 auto;padding:56px 28px 64px}
 .hmHero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
 .hmHero h1{margin:0;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+/* 제목 글자가 한 글자씩 아래에서 올라오는 효과 */
+#hmTitle .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+#hmTitle .ch{display:inline-block;animation:hmUp .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hmUp{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
 .hmHero p{margin:10px 0 0;color:var(--muted);font-size:15px}
 .hmHero .hmLast{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:var(--ink);color:#fff;cursor:pointer}
 .hmHero .hmLast:hover{opacity:.85}
@@ -149,7 +153,8 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 .hmBody{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .hmBody h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
 .hmBody h2 small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
-.hmTools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hmTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hmTools button{word-break:keep-all;text-align:center;padding-left:4px!important;padding-right:4px!important}
 .hmTools button{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
 .hmTools button span{font-size:20px;line-height:1}
 .hmTools button:hover{background:var(--hb);border-color:var(--hb);color:var(--hi)}
@@ -233,6 +238,7 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
   <button role="tab" data-tool="label" id="tab-label">라벨</button>
   <button role="tab" data-tool="detail" id="tab-detail">상세페이지</button>
   <button role="tab" data-tool="thumb" id="tab-thumb">썸네일</button>
+  <button role="tab" data-tool="banner" id="tab-banner">배너 메이커</button>
  </nav>
 </div>
 <div class="prodBar" id="prodBar">
@@ -265,14 +271,14 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <div class="notice" id="loading"><div class="spinner"></div><span id="loadingText">불러오는 중…</span></div>
  <div class="notice" id="empty" hidden><strong id="emptyTitle"></strong><span id="emptyText"></span></div>
  <div class="homeView" id="homeView" hidden><div class="hmIn">
-  <div class="hmHero"><div><h1>YBK Design Studio</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일을 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
+  <div class="hmHero"><div><h1 id="hmTitle" aria-label="YBK Design Maker">YBK Design Maker</h1><p>슬라이드 링크 하나로 라벨·상세페이지·썸네일·배너를 만들어요.</p></div><button type="button" class="hmLast" id="hmLast" hidden></button></div>
   <div class="hmChecker"></div>
   <form class="hmSearch" id="hmSearch" autocomplete="off"><input id="hmQ" type="search" placeholder="드라이브에서 제품 찾기 · 예) 치약걸이" aria-label="제품 이름"><button type="submit" id="hmGo">찾기</button></form>
   <p class="hmSInfo" id="hmSInfo">제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.</p>
   <div class="hmRes" id="hmRes"></div>
   <div class="hmCards" id="hmCards"></div>
   <div class="hmSteps">
-   <div class="hmStep"><b><i>1</i>브랜드와 작업 고르기</b>위 카드에서 브랜드의 라벨·상세페이지·썸네일을 눌러요.</div>
+   <div class="hmStep"><b><i>1</i>브랜드와 작업 고르기</b>위 카드에서 브랜드의 라벨·상세페이지·썸네일·배너를 눌러요.</div>
    <div class="hmStep"><b><i>2</i>슬라이드 링크 붙여넣기</b>제품 장의 링크를 넣으면 문안이 바로 채워지고, 드라이브 사진도 골라 넣어요.</div>
    <div class="hmStep"><b><i>3</i>검수하고 저장</b>✓ 최종 검수로 빠진 곳을 확인한 뒤 PDF·JPG로 저장해요.</div>
   </div>
@@ -396,13 +402,13 @@ const BRANDS=[
  {id:'akeiby',name:'아케이바이 (Akeiby)',accent:'#1C2854',accentInk:'#fff',mark:'src-akeiby-mark',wideMark:true,tools:{label:'src-label',detail:'src-akeiby-detail'},innerBrand:'akeiby',docs:{label:'1-pm_WSq4nvHJm-4inUVxFsXpems0gMxGu4bGvVX49y4',detail:'1s7z0jCjI8RgE3LdC6en1i2-Er6lqw03bNmBmuklSbfw'},koFirst:true},
  {id:'simpleef',name:'심플리프 (Simpleef)',accent:'#114a36',accentInk:'#fff',mark:'src-simpleef-mark',wideMark:true,tools:{label:'src-simpleef-label',detail:'src-simpleef-detail'},koFirst:true,docs:{label:'1h2yZYKjmHbuGsV8UgMXrTixyNrLK-MvwlQr8aU6IWVA',detail:'1wrr269WWmMHjFz-a2PgrPFSQNZzVfY8JlGjKONY5wnA'}},
 ];
-BRANDS.forEach(b=>b.tools.thumb='thumb'); /* 썸네일은 사이트 안 도구라 모든 브랜드 공통 */
-const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일'};const TOOL_ICONS={label:'🏷',detail:'📄',thumb:'🖼'};
+BRANDS.forEach(b=>{b.tools.thumb='thumb';b.tools.banner='src-banner'}); /* 배너 메이커는 세 브랜드 공통 파일, 열 때 브랜드만 맞춰 줌 */ /* 썸네일은 사이트 안 도구라 모든 브랜드 공통 */
+const TOOL_NAMES={label:'라벨',detail:'상세페이지',thumb:'썸네일',banner:'배너 메이커'};const TOOL_ICONS={label:'🏷',detail:'📄',thumb:'🖼',banner:'🎨'};
 // 원래 도구의 상단 헤더는 통합 사이트 상단 바와 겹쳐서 숨김
 /* 휴대폰에서 도구 안: 한 줄 배치 + '미리보기 ↓ / 편집 ↑' 이동 버튼 (컴퓨터 화면에는 영향 없음) */
 const THEME_INJECT='<style>.panel,aside>section,.preview{border:2px solid #111!important;border-radius:10px!important}.panel>h2,aside>section>h2{border:1.5px solid #111!important;border-radius:6px!important;font-weight:800!important;letter-spacing:-.01em}button:not(.ybkJump){border:1.5px solid #111!important;border-radius:999px!important;font-weight:700!important}button:not(.ybkJump):not(.primary){color:#111!important}.logoChoices button[aria-pressed="true"]{background:#8ef05a!important;color:#111!important;border-width:2px!important}.logoChoices button[aria-pressed="false"]{background:#fff!important}.roleCard,.barcodeSettings,.fontAdvancedSettings,.markRole details,.workspaceToolbar,label.laundryChoice,.fontStatus{border:1.5px solid #111!important;border-radius:8px!important}.laundryChoice:has(input:checked){background:#8ef05a!important}html body .descriptionEditor{border:1.5px solid #111!important}textarea,select,input:not([type=checkbox]):not([type=file]):not([type=range]):not([type=color]){border:1.5px solid #111!important;border-radius:6px!important}aside details,#photos,#guideImages{border:1.5px solid #111!important;border-radius:8px!important}input[type=checkbox]{accent-color:#111}.toolbar{border:1.5px solid #111!important;border-radius:8px!important}</style>';
 const MOBILE_INJECT='<style>.ybkJump{display:none}@media(max-width:700px){main{grid-template-columns:minmax(0,1fr)!important}aside{min-width:0!important;max-width:100%!important}.stage#previewStage{padding:12px!important;min-height:0!important}html body button.ybkJump,html body button.ybkJump:hover{display:block;position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;font:700 14px Arial,sans-serif!important;padding:11px 16px!important;border-radius:999px!important;background:#111!important;color:#fff!important;border:0!important;box-shadow:0 3px 12px #0005}}</style><script>addEventListener("DOMContentLoaded",()=>{const m=document.querySelector("main");if(!m)return;if(matchMedia("(max-width:700px)").matches)setTimeout(()=>document.getElementById("zoomReset")?.click(),300);const ed=m.querySelector("aside"),tg=document.querySelector("#paper,#page"),pv=tg&&[...m.children].find(c=>c.contains(tg)&&c!==ed);if(!ed||!pv)return;const b=document.createElement("button");b.type="button";b.className="ybkJump";let on=false;const set=()=>{b.textContent=on?"편집 ↑":"미리보기 ↓"};set();b.onclick=()=>(on?ed:pv).scrollIntoView({behavior:"smooth",block:"start"});new IntersectionObserver(e=>{on=e[0].isIntersecting;set()},{threshold:.15}).observe(pv);document.body.append(b)})<\/script>';
-const HIDE_INNER_HEADER={label:'<style>body>header{display:none!important}.brandTabs{display:none!important}</style>',detail:'<style>body>header{display:none!important}body{background:#F4CD21!important}main{height:100vh!important;padding:26px;gap:26px;max-width:1450px;margin:auto}aside{background:transparent!important;border:0!important;padding:0!important}aside>section{background:#fff;border:0!important;border-radius:12px;padding:22px!important;margin-bottom:16px!important}aside>section>h2{background:#F4CD21;color:#000;padding:10px 12px;border-radius:5px;margin:0 0 16px;font-size:15px}.preview{background:#fff;border-radius:12px;padding:0 22px 22px!important}.preview .bar{background:#ffffffed!important;color:#000}.preview .bar small{color:#000}body{font-family:Arial,\'Malgun Gothic\',sans-serif!important;color:#000!important}aside label{font-size:12px;font-weight:700;color:#000}aside small{color:#000;font-size:12px;line-height:1.6}textarea,input:not([type=checkbox]):not([type=file]),select{border:1px solid #ccc!important;border-radius:5px!important;background:#fff}textarea{font-size:12px;line-height:1.6}button{background:#fff!important;color:#000!important;border:1px solid #c9c9c9!important;border-radius:6px!important;padding:10px 14px!important;font-size:13px!important}button:hover{background:#f6f6f6!important}button.primary{background:#F4CD21!important;border-color:#F4CD21!important;font-weight:700}button:disabled{opacity:.45}aside details,#photos{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:14px;background:#fff}aside details>summary{font-size:13px;font-weight:700}#photos>div+div,#guideImages>div+div,#steps>div+div{margin-top:12px}#photos label,#guideImages label{margin-top:0}#guideImages{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:10px}#steps{margin:10px 0}#photos button{margin-top:6px;padding:6px 10px!important;font-size:12px!important}input[type=checkbox]{accent-color:#222;width:15px;height:15px;vertical-align:-3px;margin-right:6px}aside>section label:has(#foodCheck){font-size:14px}#status{color:#ad2525;font-size:12px}@media(max-width:750px){main{padding:16px}}</style><script>document.addEventListener("DOMContentLoaded",()=>{const a=document.querySelector("aside");if(!a)return;const wrap=(title,nodes)=>{const sec=document.createElement("section"),h=document.createElement("h2");h.textContent=title;sec.append(h,...nodes);return sec};a.querySelectorAll(":scope>section").forEach(sec=>{if(sec.querySelector(":scope>h2"))return;const t=sec.querySelector("#showRenewal")?"리뉴얼 안내":sec.querySelector("#useGuide")?"사용방법":null;if(t){const h=document.createElement("h2");h.textContent=t;sec.prepend(h)}});const food=document.getElementById("foodCheck")?.closest("label");if(food){const next=food.nextSibling;a.insertBefore(wrap("표시 마크",[food]),next)}const hs=[...a.children].filter(e=>e.tagName==="H2");const btn=document.getElementById("jpg");if(hs.length&&btn){const h=hs[hs.length-1],t=h.textContent;const sec=wrap(t,[btn]);a.replaceChild(sec,h)}[...a.querySelectorAll(":scope>section>h2")].forEach((h,n)=>{h.textContent=String(n+1).padStart(2,"0")+"   "+h.textContent})})<\/script>'
+const HIDE_INNER_HEADER={banner:'<style>body>header.band.top{display:none!important}.grp:has(#brands),#cbG,#bAll{display:none!important}</style>', /* 브랜드는 바깥에서 고른 것 하나만: 안쪽 브랜드 고르기·모든 브랜드 ZIP 숨김 */label:'<style>body>header{display:none!important}.brandTabs{display:none!important}</style>',detail:'<style>body>header{display:none!important}body{background:#F4CD21!important}main{height:100vh!important;padding:26px;gap:26px;max-width:1450px;margin:auto}aside{background:transparent!important;border:0!important;padding:0!important}aside>section{background:#fff;border:0!important;border-radius:12px;padding:22px!important;margin-bottom:16px!important}aside>section>h2{background:#F4CD21;color:#000;padding:10px 12px;border-radius:5px;margin:0 0 16px;font-size:15px}.preview{background:#fff;border-radius:12px;padding:0 22px 22px!important}.preview .bar{background:#ffffffed!important;color:#000}.preview .bar small{color:#000}body{font-family:Arial,\'Malgun Gothic\',sans-serif!important;color:#000!important}aside label{font-size:12px;font-weight:700;color:#000}aside small{color:#000;font-size:12px;line-height:1.6}textarea,input:not([type=checkbox]):not([type=file]),select{border:1px solid #ccc!important;border-radius:5px!important;background:#fff}textarea{font-size:12px;line-height:1.6}button{background:#fff!important;color:#000!important;border:1px solid #c9c9c9!important;border-radius:6px!important;padding:10px 14px!important;font-size:13px!important}button:hover{background:#f6f6f6!important}button.primary{background:#F4CD21!important;border-color:#F4CD21!important;font-weight:700}button:disabled{opacity:.45}aside details,#photos{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:14px;background:#fff}aside details>summary{font-size:13px;font-weight:700}#photos>div+div,#guideImages>div+div,#steps>div+div{margin-top:12px}#photos label,#guideImages label{margin-top:0}#guideImages{border:1px solid #d3d3d3;border-radius:9px;padding:14px;margin-top:10px}#steps{margin:10px 0}#photos button{margin-top:6px;padding:6px 10px!important;font-size:12px!important}input[type=checkbox]{accent-color:#222;width:15px;height:15px;vertical-align:-3px;margin-right:6px}aside>section label:has(#foodCheck){font-size:14px}#status{color:#ad2525;font-size:12px}@media(max-width:750px){main{padding:16px}}</style><script>document.addEventListener("DOMContentLoaded",()=>{const a=document.querySelector("aside");if(!a)return;const wrap=(title,nodes)=>{const sec=document.createElement("section"),h=document.createElement("h2");h.textContent=title;sec.append(h,...nodes);return sec};a.querySelectorAll(":scope>section").forEach(sec=>{if(sec.querySelector(":scope>h2"))return;const t=sec.querySelector("#showRenewal")?"리뉴얼 안내":sec.querySelector("#useGuide")?"사용방법":null;if(t){const h=document.createElement("h2");h.textContent=t;sec.prepend(h)}});const food=document.getElementById("foodCheck")?.closest("label");if(food){const next=food.nextSibling;a.insertBefore(wrap("표시 마크",[food]),next)}const hs=[...a.children].filter(e=>e.tagName==="H2");const btn=document.getElementById("jpg");if(hs.length&&btn){const h=hs[hs.length-1],t=h.textContent;const sec=wrap(t,[btn]);a.replaceChild(sec,h)}[...a.querySelectorAll(":scope>section>h2")].forEach((h,n)=>{h.textContent=String(n+1).padStart(2,"0")+"   "+h.textContent})})<\/script>'
 };
 const $=id=>document.getElementById(id);
 const frames={};
@@ -430,7 +436,10 @@ let lastWork=null;
  if(b&&t in TOOL_NAMES)lastWork={brand:state.brand,tool:state.tool};
  state.tool='home'; /* 처음 열면 항상 홈 (컴퓨터·휴대폰 모두). 하던 작업은 '이어서 하기'로 */
 })();
-function renderHome(){
+function hmTitleAnim(){const h=$('hmTitle');if(!h)return;const text=h.getAttribute('aria-label');let n=0;h.replaceChildren();
+ text.split(' ').forEach((w,wi)=>{if(wi)h.append(' ');const box=document.createElement('span');box.className='w';box.setAttribute('aria-hidden','true');
+  for(const c of w){const sp=document.createElement('span');sp.className='ch';sp.textContent=c;sp.style.animationDelay=(n++*35)+'ms';box.append(sp)}h.append(box)})}
+function renderHome(){hmTitleAnim();
  const box=$('hmCards');box.textContent='';
  for(const b of BRANDS){const c=document.createElement('div');c.className='hmCard';c.style.setProperty('--hb',b.accent);c.style.setProperty('--hi',b.accentInk||'#000');
   const band=document.createElement('div');band.className='hmBand';band.style.background=b.accent;const m=$(b.mark||'');if(m){const im=document.createElement('img');im.alt=b.name;im.src=m.textContent.trim();band.append(im)}
@@ -467,26 +476,37 @@ function hmDraw(d,res){res.replaceChildren();
 function hmFoundText(q,d){return '제품 '+d.products.length+'개를 찾았어요'+(d.more?' (더 있어요, 이름을 더 자세히 넣어 보세요)':'')+'. 사진을 누르면 드라이브에서 열리고, ⬇ 다운로드로 바로 받을 수 있어요.'}
 /* 미리보기: 드라이브에서 화면이 직접 불러오고(빠름), 못 불러온 것만 모아서 앱스 스크립트로 한 번에 받음 */
 let hmMiss=[],hmMissT=0;
-function hmThumb(img,im){if(im.thumb){img.src=im.thumb;return}
- img.onerror=()=>{img.onerror=null;hmMiss.push([img,im.id]);clearTimeout(hmMissT);hmMissT=setTimeout(hmFetchMiss,150)};
+/* 미리보기 사진: 구글에 로그인된 브라우저면 드라이브에서 바로, 안 되면 스크립트로 받음.
+   한 번 막히면 그 뒤로는 바로 스크립트로 받고, 받기 전·실패 때는 엑박 대신 빈 회색 칸으로 둠 */
+let hmDirectBad=sessionStorage.getItem('ybk.thumbDirect')==='bad',hmMissBusy=0;
+function hmThumb(img,im){img.style.opacity='0';img.style.transition='opacity .2s';img.onload=()=>{img.style.opacity='1'};
+ if(im.thumb){img.src=im.thumb;return}
+ const viaScript=()=>{img.removeAttribute('src');hmMiss.push([img,im.id]);clearTimeout(hmMissT);hmMissT=setTimeout(hmFetchMiss,60)};
+ if(hmDirectBad){viaScript();return}
+ img.onerror=()=>{img.onerror=null;if(!hmDirectBad){hmDirectBad=true;try{sessionStorage.setItem('ybk.thumbDirect','bad')}catch(e){}}viaScript()};
  img.referrerPolicy='no-referrer';img.src='https://drive.google.com/thumbnail?sz=w320&id='+encodeURIComponent(im.id)}
-async function hmFetchMiss(){const batch=hmMiss.splice(0,24);if(!batch.length)return;const c=conn();
- try{const d=await jsonp(c.scriptUrl+'?thumbs='+batch.map(b=>b[1]).join(',')+'&key='+encodeURIComponent(c.key));
-  for(const [img,id] of batch)if(d&&d.thumbs&&d.thumbs[id])img.src=d.thumbs[id]}catch(e){}
- if(hmMiss.length)hmFetchMiss()}
+async function hmFetchMiss(){while(hmMiss.length&&hmMissBusy<3){const batch=hmMiss.splice(0,12);hmMissBusy++;const c=conn(); // 12장씩 3묶음까지 한꺼번에
+  jsonp(c.scriptUrl+'?thumbs='+batch.map(b=>b[1]).join(',')+'&key='+encodeURIComponent(c.key)).then(d=>{
+   for(const [img,id] of batch){img.onerror=null;if(d&&d.thumbs&&d.thumbs[id])img.src=d.thumbs[id]}}).catch(()=>{}).finally(()=>{hmMissBusy--;hmFetchMiss()})}}
 /* 제품 목록(미리 만들어 둔 것): 한 번 받아 두고, 글자를 칠 때마다 바로 찾음. 1시간 지나면 뒤에서 새로 받음 */
-const HM_INDEX='ybk.hmIndex.v1',HM_INDEX_AGE=60*60*1000;let hmIndex=null,hmIndexLoading=null;
+const HM_INDEX='ybk.hmIndex.v2',_hmOld=localStorage.removeItem('ybk.hmIndex.v1'),HM_INDEX_AGE=60*60*1000;let hmIndex=null,hmIndexLoading=null;
 try{hmIndex=JSON.parse(localStorage.getItem(HM_INDEX)||'null')}catch(e){hmIndex=null}
 function hmIndexLoad(force){const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||''))return null;
  if(!force&&hmIndex&&Date.now()-hmIndex.fetched<HM_INDEX_AGE)return null;if(hmIndexLoading)return hmIndexLoading;
  hmIndexLoading=jsonp(c.scriptUrl+'?index=1&key='+encodeURIComponent(c.key)).then(d=>{if(!d||!d.ok||!d.products)return;
-  hmIndex={fetched:Date.now(),built:d.built,products:d.products};try{localStorage.setItem(HM_INDEX,JSON.stringify(hmIndex))}catch(e){}
+  hmIndex={fetched:Date.now(),built:d.built,brands:d.brands||[],products:d.products};try{localStorage.setItem(HM_INDEX,JSON.stringify(hmIndex))}catch(e){}
   // 목록 자체가 1시간 넘게 오래됐으면 드라이브에서 다시 만들어 두게 함 (다음에 받을 때 반영)
   if(Date.now()-d.built>HM_INDEX_AGE)jsonp(c.scriptUrl+'?reindex=1&key='+encodeURIComponent(c.key)).catch(()=>{});
   if($('hmQ').value.trim())hmLive()}).catch(()=>{}).finally(()=>{hmIndexLoading=null});return hmIndexLoading}
 const hmNorm=t=>String(t||'').toLowerCase().replace(/[\s_\-·.,()\[\]]/g,'');
-function hmFind(q){if(!hmIndex)return null;const words=q.split(/\s+/).map(hmNorm).filter(Boolean);if(!words.length)return null;const full=words.join('');
- const hit=hmIndex.products.filter(p=>{const n=hmNorm(p.name),b=hmNorm(p.parent);return words.every(w=>n.includes(w)||b.includes(w))});
+/* 범위가 정해진 브랜드(지금은 살룸): 그 브랜드로 찾으면 정해 둔 드라이브 폴더 아래 제품만 */
+const HM_BRAND_WORDS={saloom:/^(살룸|saloom)$/i,akeiby:/^(아케이바이|akeiby)$/i,simpleef:/^(심플리프|simpleef)$/i};
+function hmFind(q,brand){if(!hmIndex)return null;let words=q.split(/\s+/).filter(Boolean);
+ const scoped=hmIndex.brands||[];
+ for(const k of scoped){const re=HM_BRAND_WORDS[k];if(re&&words.some(w=>re.test(w))){brand=k;words=words.filter(w=>!re.test(w))}}
+ if(brand&&!scoped.includes(brand))brand='';
+ words=words.map(hmNorm).filter(Boolean);if(!words.length&&!brand)return null;const full=words.join('');
+ const hit=hmIndex.products.filter(p=>{if(brand&&p.brand!==brand)return false;const n=hmNorm(p.name),b=hmNorm(p.parent);return words.every(w=>n.includes(w)||b.includes(w))});
  hit.sort((a,b)=>(hmNorm(b.name)===full)-(hmNorm(a.name)===full)||(hmNorm(a.name).startsWith(full)?0:1)-(hmNorm(b.name).startsWith(full)?0:1)||b.updated-a.updated);
  return {products:hit.slice(0,8),more:hit.length>8,total:hit.length}}
 function hmBuiltText(){if(!hmIndex)return'';return ' (제품 목록 기준: '+hmAgo(hmIndex.built)+')'}
@@ -590,7 +610,7 @@ function show(){
  for(const k in frames)frames[k].hidden=true;
  $('empty').hidden=true;$('loading').hidden=true;
  save('brand',brand.id);save('tool',state.tool);history.replaceState(null,'','#'+brand.id+'/'+state.tool);
- $('thumbTool').hidden=state.tool!=='thumb';$('auditBtn').disabled=state.tool==='thumb';if(state.tool==='thumb'&&!$('auditPanel').hidden)toggleAudit(false);
+ $('thumbTool').hidden=state.tool!=='thumb';$('auditBtn').disabled=state.tool==='thumb'||state.tool==='banner';if(state.tool==='banner'&&!$('auditPanel').hidden)toggleAudit(false);if(state.tool==='thumb'&&!$('auditPanel').hidden)toggleAudit(false);
  if(state.tool==='thumb'){thDraw();return}
  const src=brand.tools[state.tool];
  if(!src){$('emptyTitle').textContent=brand.name+' '+TOOL_NAMES[state.tool]+' 도구는 아직 준비 중이에요.';$('emptyText').textContent='';$('empty').hidden=false;return}
@@ -665,6 +685,8 @@ function fillGuide(d,howto){
 const pending={};
 /* 라벨 도구 하나가 여러 브랜드를 다룸: 사이트 브랜드에 맞춰 도구 안 브랜드 전환 */
 async function syncInner(f,brand){
+ const bd=f.contentDocument,bb=bd&&bd.querySelector('#brands [data-b="'+brand.id+'"]'); // 배너 메이커: 브랜드 버튼 맞추기
+ if(bb){if(bb.getAttribute('aria-pressed')!=='true')bb.click();return}
  const d=f.contentDocument;if(!d||!brand.innerBrand||!d.getElementById('brandSaloom'))return;
  const btn=d.getElementById('brand'+brand.innerBrand[0].toUpperCase()+brand.innerBrand.slice(1));if(!btn)return;
  if(btn.getAttribute('aria-selected')!=='true'){btn.click();for(let i=0;i<60&&(btn.getAttribute('aria-selected')!=='true'||d.body.dataset.brand!==brand.innerBrand);i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,250))}
@@ -741,22 +763,45 @@ async function loadFolder(force){
  if(!id){pdFindFolder(q);return}
  $('pdPick').replaceChildren();
  return openFolder(id,force,q)}
-/* 제품 이름 → 제품 목록(검색창과 같은 목록)에서 폴더 고르기 */
-async function pdFindFolder(q){const box=$('pdPick');box.replaceChildren();
+/* 상세페이지 제작 시트(제품명 → 소스 사진·연출컷·누끼 폴더): 받아 두고 5분 지나면 뒤에서 새로 받음 */
+const PD_SHEET='ybk.pdSheet.v1';let pdSheet=null,pdSheetLoading=null;try{pdSheet=JSON.parse(localStorage.getItem(PD_SHEET)||'null')}catch(e){}
+function pdSheetLoad(){const c=conn();if(pdSheetLoading)return pdSheetLoading;if(pdSheet&&Date.now()-pdSheet.fetched<5*60*1000)return null;
+ pdSheetLoading=jsonp(c.scriptUrl+'?sheet=1&key='+encodeURIComponent(c.key)).then(d=>{if(d&&d.ok&&d.products){pdSheet={fetched:Date.now(),products:d.products};try{localStorage.setItem(PD_SHEET,JSON.stringify(pdSheet))}catch(e){}}}).catch(()=>{}).finally(()=>{pdSheetLoading=null});return pdSheetLoading}
+function pdSheetFind(q,brand){if(!pdSheet)return [];const ws=q.split(/\s+/).map(hmNorm).filter(Boolean),full=ws.join('');if(!ws.length)return [];
+ const hit=pdSheet.products.filter(p=>(!brand||p.brands.includes(brand))&&ws.every(w=>hmNorm(p.name).includes(w)));
+ hit.sort((a,b)=>(hmNorm(b.name)===full)-(hmNorm(a.name)===full));return hit}
+/* 제품 이름 → 먼저 시트에서, 없으면 제품 목록(검색창과 같은 목록)에서 폴더 고르기 */
+async function pdFindFolder(q){const box=$('pdPick');box.replaceChildren();const brand=curBrand()&&curBrand().id;
+ if(!pdSheet){pdInfo('<span class="spin"></span> 제품 시트 받는 중… (처음 한 번만)');const w=pdSheetLoad();if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}else pdSheetLoad();
+ const sh=pdSheetFind(q,brand);
+ if(sh.length){
+  if(sh.length===1||hmNorm(sh[0].name)===hmNorm(q)&&!sh.slice(1).some(p=>hmNorm(p.name)===hmNorm(q))){if(sh.length>1)pdPickList(sh,q,box,0);openFolder(sh[0].folders,false,q,sh[0].name);return}
+  pdInfo('시트에서 제품 '+sh.length+'개를 찾았어요. 사진을 볼 제품을 골라 주세요.');pdPickList(sh,q,box,-1);return}
  if(!hmIndex){pdInfo('<span class="spin"></span> 제품 목록 받는 중… (처음 한 번만)');const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}
- const r=hmFind(q);if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품 폴더를 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
+ const r=hmFind(q,brand);if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품을 시트와 드라이브에서 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
  if(r.products.length===1){openFolder(r.products[0].id,false,q);return}
  pdInfo('제품 '+r.total+'개'+(r.more?' 중 최근 8개':'')+'를 찾았어요. 사진을 볼 제품을 골라 주세요.');
  for(const p of r.products){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.parent;b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.id,false,q)};box.append(b)}}
-async function openFolder(id,force,q){
- if(!force&&id===pd.folder)return;pd.folder=id;save('photoFolder',q);
+function pdPickList(list,q,box,on){list.slice(0,10).forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.folders.map(f=>f.label).join(' · ');if(i===on)b.classList.add('on');
+ b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.folders,false,q,p.name)};box.append(b)})}
+/* target: 폴더 ID 하나, 또는 [{label,id}] 여러 개(시트의 소스 사진·연출컷·누끼를 한 번에) */
+async function openFolder(target,force,q,title){
+ const many=Array.isArray(target),key=many?target.map(f=>f.id).join(','):target;
+ if(!force&&key===pd.folder)return;pd.folder=key;save('photoFolder',q);
  const run=++pd.run,c=conn();$('pdGrid').replaceChildren();pdInfo('<span class="spin"></span> 폴더에서 사진을 찾는 중…');
  try{
-  const d=await jsonp(c.scriptUrl+'?folder='+encodeURIComponent(id)+'&lite=1&key='+encodeURIComponent(c.key));if(run!==pd.run)return;
+  const ask=id=>jsonp(c.scriptUrl+'?folder='+encodeURIComponent(id)+'&lite=1&key='+encodeURIComponent(c.key));
+  let d;
+  if(many){const rs=await Promise.all(target.map(f=>ask(f.id).catch(e=>({ok:false,error:e.message}))));if(run!==pd.run)return;
+   const ok=rs.filter(x=>x&&x.ok);if(!ok.length)throw Error((rs[0]&&rs[0].error)||'폴더를 열지 못했어요. 시트의 폴더 링크를 열 수 있는지 확인해 주세요.');
+   d={ok:true,name:title||q,truncated:rs.some(x=>x&&x.truncated),images:[]};
+   rs.forEach((x,i)=>{if(x&&x.ok)(x.images||[]).forEach(im=>d.images.push(Object.assign({},im,{path:target[i].label+' / '+(im.path||'')})))});
+   const bad=rs.filter(x=>!x||!x.ok).length;if(bad)d.note=' · 폴더 '+bad+'개는 열지 못했어요'}
+  else{d=await ask(target);if(run!==pd.run)return}
   if(!d||!d.ok)throw Error(/문서 ID/.test((d&&d.error)||'')?'연결된 웹 앱이 아직 사진 기능이 없는 버전이에요. ⚙ 연결 설정의 주소가 방금 재배포한 웹 앱 주소와 같은지 확인해 주세요. (받은 응답: '+d.error+')':((d&&d.error)||'폴더를 열지 못했어요.'));
   pd.images=d.images||[];
   if(!pd.images.length){pdInfo('<b>'+esc(d.name)+'</b> 폴더에 사진이 없어요.');return}
-  pdInfo('<b>'+esc(d.name)+'</b> 사진 '+pd.images.length+'장'+(d.truncated?' (앞쪽 150장만 보여요)':'')+' · 위에서 칸을 고르고 사진을 누르면 들어가요.');
+  pdInfo('<b>'+esc(d.name)+'</b> 사진 '+pd.images.length+'장'+(d.truncated?' (앞쪽 150장만 보여요)':'')+esc(d.note||'')+' · 위에서 칸을 고르고 사진을 누르면 들어가요.');
   let path=null;const grid=$('pdGrid');
   for(const im of pd.images){
    if(im.path!==path){path=im.path;if(path){const g=document.createElement('div');g.className='pdGroup';g.textContent=path.replace(/ \/ $/,'');grid.append(g)}}
@@ -789,7 +834,7 @@ function toggleDrawer(open){
  const dr=$('photoDrawer');dr.hidden=!open;if(open)$('auditPanel').hidden=true;$('stage').classList.toggle('withDrawer',open);clearInterval(pd.timer);
  if(open){if(!$('pdFolder').value){const f=detailFrame(),k=f&&f.contentDocument&&f.contentDocument.getElementById('korean'),v=(k&&k.value.trim())||load('photoFolder');if(v)$('pdFolder').value=v}renderSlots();pd.timer=setInterval(renderSlots,1500);if($('pdFolder').value&&!pd.images.length)loadFolder(true)}
 }
-$('photoBtn').onclick=()=>toggleDrawer($('photoDrawer').hidden);$('pdClose').onclick=()=>toggleDrawer(false);
+$('photoBtn').onclick=()=>{if($('photoDrawer').hidden)pdSheetLoad();toggleDrawer($('photoDrawer').hidden)};$('pdClose').onclick=()=>toggleDrawer(false);
 $('pdFolder').addEventListener('input',()=>{clearTimeout(pd.t2);pd.t2=setTimeout(()=>loadFolder(false),300)});
 $('pdFolder').addEventListener('keydown',e=>{if(e.key==='Enter')loadFolder(true)});
 $('pdFolder').addEventListener('focus',()=>$('pdFolder').select());
