@@ -122,8 +122,7 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 .pdInfo{color:var(--muted);line-height:1.5;min-height:1.5em}.pdInfo .warn{color:#ad2525}.pdInfo b{color:var(--ink)}
 .pdPick{display:flex;flex-direction:column;gap:6px}.pdPick:empty{display:none}.pdPick button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:13px}.pdPick button:hover,.pdPick button.on{border-color:var(--accent);background:#fff8e6}.pdPick small{color:#8a8a84;white-space:nowrap}
 .pdSlots{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;background:var(--surface);padding:6px 0} /* 사진을 내려 봐도 넣을 칸 버튼은 위에 붙어 있음 */
-.pdPick.picked>button:not(.on):not(.pdMore){display:none} /* 제품을 고르면 고른 것만 남기고 접음 */
-.pdPick .pdMore{justify-content:center!important;font-size:12px!important;color:var(--muted);border-style:dashed!important;padding:6px 12px!important}
+.pdPick{max-height:min(200px,28vh);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 2px 0;border-bottom:1px solid var(--line)} /* 찾은 제품은 정해진 칸 안에서 스크롤, 아래 사진 칸은 넉넉하게 */
 .pdSlots button{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
 .pdSlots button.on{background:var(--accent);border-color:var(--accent);color:var(--accentInk);font-weight:700}
 .pdSlots button.filled::after{content:' ✓';color:#2f7a3b}.pdSlots button.on.filled::after{color:inherit}
@@ -782,28 +781,26 @@ function pdSheetFind(q,brand){if(!pdSheet)return [];const ws=q.split(/\s+/).map(
  const hit=pdSheet.products.filter(p=>(!brand||p.brands.includes(brand))&&ws.every(w=>hmNorm(p.name).includes(w)));
  hit.sort((a,b)=>(hmNorm(b.name)===full)-(hmNorm(a.name)===full));return hit}
 /* 제품 이름 → 먼저 시트에서, 없으면 제품 목록(검색창과 같은 목록)에서 폴더 고르기 */
-async function pdFindFolder(q,fresh){const box=$('pdPick');box.replaceChildren();box.classList.remove('picked');const brand=curBrand()&&curBrand().id;
- if(fresh){pdInfo('<span class="spin"></span> 시트·드라이브에서 새로 찾는 중…');const ws=[pdSheetLoad(true),hmIndexLoad(true)].filter(Boolean);if(ws.length)await Promise.race([Promise.all(ws),new Promise(r=>setTimeout(r,10000))]);if($('pdFolder').value.trim()!==q)return}
- if(!pdSheet){pdInfo('<span class="spin"></span> 제품 시트 받는 중… (처음 한 번만)');const w=pdSheetLoad();if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}else pdSheetLoad();
+async function pdFindFolder(q,fresh){const box=$('pdPick');box.replaceChildren();const my=pd.find=(pd.find||0)+1,stale=()=>my!==pd.find||$('pdFolder').value.trim()!==q; // 늦게 끝난 이전 찾기가 목록을 덧붙이지 않게
+const brand=curBrand()&&curBrand().id;
+ if(fresh){pdInfo('<span class="spin"></span> 시트·드라이브에서 새로 찾는 중…');const ws=[pdSheetLoad(true),hmIndexLoad(true)].filter(Boolean);if(ws.length)await Promise.race([Promise.all(ws),new Promise(r=>setTimeout(r,10000))]);if(stale())return}
+ if(!pdSheet){pdInfo('<span class="spin"></span> 제품 시트 받는 중… (처음 한 번만)');const w=pdSheetLoad();if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if(stale())return}else pdSheetLoad();
  const sh=pdSheetFind(q,brand);
  if(sh.length){
   if(sh.length===1||hmNorm(sh[0].name)===hmNorm(q)&&!sh.slice(1).some(p=>hmNorm(p.name)===hmNorm(q))){if(sh.length>1)pdPickList(sh,q,box,0);openFolder(sh[0].folders,false,q,sh[0].name);return}
   pdInfo('시트에서 제품 '+sh.length+'개를 찾았어요. 사진을 볼 제품을 골라 주세요.');pdPickList(sh,q,box,-1);return}
- if(!hmIndex){pdInfo('<span class="spin"></span> 제품 목록 받는 중… (처음 한 번만)');const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}
+ if(!hmIndex){pdInfo('<span class="spin"></span> 제품 목록 받는 중… (처음 한 번만)');const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if(stale())return}
  let r=hmFind(q,brand);
  if(!r||!r.products.length){ // 목록에 없으면 드라이브 전체에서 직접 찾음 (새로 만든 폴더도 찾게)
   pdInfo('<span class="spin"></span> 드라이브에서 ‘'+esc(q)+'’ 직접 찾는 중… (몇 초 걸려요)');const c=conn();
-  try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(q)+'&lite=1&key='+encodeURIComponent(c.key));if($('pdFolder').value.trim()!==q)return;if(d&&d.ok&&d.products&&d.products.length)r={products:d.products.slice(0,8),more:d.products.length>8||!!d.more,total:d.products.length}}catch(e){}
+  try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(q)+'&lite=1&key='+encodeURIComponent(c.key));if(stale())return;if(d&&d.ok&&d.products&&d.products.length)r={products:d.products.slice(0,8),more:d.products.length>8||!!d.more,total:d.products.length}}catch(e){}
  }
  if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품을 시트와 드라이브에서 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
  if(r.products.length===1){openFolder(r.products[0].id,false,q);return}
- pdInfo('제품 '+r.total+'개'+(r.more?' 중 최근 8개':'')+'를 찾았어요. 사진을 볼 제품을 골라 주세요.');
- for(const p of r.products){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.parent;b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);pdCollapse(box);openFolder(p.id,false,q)};box.append(b)}}
-function pdCollapse(box){const n=box.querySelectorAll('button:not(.pdMore)').length-1;let m=box.querySelector('.pdMore');if(n<1){if(m)m.remove();return}
- if(!m){m=document.createElement('button');m.type='button';m.className='pdMore';m.onclick=()=>{box.classList.toggle('picked');m.textContent=box.classList.contains('picked')?'다른 제품 '+n+'개 보기 ▾':'접기 ▴'};box.append(m)}
- box.classList.add('picked');m.textContent='다른 제품 '+n+'개 보기 ▾'}
-function pdPickList(list,q,box,on){box.classList.remove('picked');list.slice(0,10).forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.folders.map(f=>f.label).join(' · ');if(i===on)b.classList.add('on');
- b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);pdCollapse(box);openFolder(p.folders,false,q,p.name)};box.append(b)});if(on>=0)pdCollapse(box)}
+ box.replaceChildren();pdInfo('제품 '+r.total+'개'+(r.more?' 중 최근 8개':'')+'를 찾았어요. 사진을 볼 제품을 골라 주세요.');
+ for(const p of r.products){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.parent;b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.id,false,q)};box.append(b)}}
+function pdPickList(list,q,box,on){box.replaceChildren();list.slice(0,10).forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.folders.map(f=>f.label).join(' · ');if(i===on)b.classList.add('on');
+ b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.folders,false,q,p.name)};box.append(b)})}
 /* target: 폴더 ID 하나, 또는 [{label,id}] 여러 개(시트의 소스 사진·연출컷·누끼를 한 번에) */
 async function openFolder(target,force,q,title){
  const many=Array.isArray(target),key=many?target.map(f=>f.id).join(','):target;
