@@ -522,16 +522,16 @@ setTimeout(()=>hmIndexLoad(),0); // 아래쪽 연결 설정(CONNECT_DEFAULT)이 
 $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim();const info=$('hmSInfo'),res=$('hmRes');
  if(!q){info.textContent='찾을 제품 이름을 넣어 주세요.';return}
  if(!hmIndex){info.textContent='제품 목록 받는 중… (처음 한 번만)';const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))])} // 목록이 아직이면 먼저 기다렸다 찾음
- const fromIndex=hmFind(q);if(fromIndex&&fromIndex.products.length){hmLastLive='';hmLive();return} // 목록에 있으면 바로, 없으면 드라이브에서 직접 찾음
+ const fromIndex=hmFind(q),pre=fromIndex&&fromIndex.products.length?{t:hmIndex.built,d:fromIndex}:null; // 목록 결과는 먼저 보여만 주고, 찾기는 항상 드라이브에서 새로
  const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||'')){info.innerHTML='<span class="warn">드라이브 연결이 설정되지 않았어요.</span>';return}
- const run=++hmRun;const hit=hmGet(q);
+ const run=++hmRun;const hit=pre||hmGet(q);
  if(hit&&hit.d.products.length){hmDraw(hit.d,res);info.innerHTML=escH(hmFoundText(q,hit.d))+' <span class="hmFresh"><span class="spin"></span> '+hmAgo(hit.t)+' 찾은 결과예요 · 드라이브에서 새로 확인 중…</span>'}
  else{res.replaceChildren();info.innerHTML='<span class="spin"></span> 드라이브에서 ‘'+escH(q)+'’ 찾는 중… (몇 초 걸려요)'}
  $('hmGo').disabled=!hit;
  try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(q)+'&lite=1&key='+encodeURIComponent(c.key));if(run!==hmRun)return;
   if(!d||!d.ok)throw Error(d&&d.error||'응답이 없어요');
   if(d.products===undefined)throw Error('앱스 스크립트가 아직 검색 기능 없는 예전 버전이에요. 새 버전으로 배포해 주세요.');
-  hmPut(q,d);
+  hmPut(q,d);hmIndexLoad(true); // 제품 목록도 새로 받아 둠
   if(!d.products.length){res.replaceChildren();info.textContent='‘'+q+'’ 폴더에서 상세페이지·썸네일 이미지를 찾지 못했어요. 이름 일부만 넣어 보세요.';return}
   // 기억해 둔 결과와 같으면 다시 그리지 않음 (보고 있던 화면이 깜빡이지 않게)
   const same=hit&&JSON.stringify(hit.d.products.map(p=>[p.id,p.thumbs.map(i=>i.id),p.details.map(i=>i.id)]))===JSON.stringify(d.products.map(p=>[p.id,p.thumbs.map(i=>i.id),p.details.map(i=>i.id)]));
@@ -592,7 +592,11 @@ $('upGo').onclick=async()=>{
   upMsg('저장했어요 → <b>'+escH(r.folder)+'</b> 폴더에 <b>'+escH(r.name)+'</b><br><a href="'+encodeURI(r.url)+'" target="_blank" rel="noopener">파일 보기 ↗</a> · <a href="'+encodeURI(r.folderUrl)+'" target="_blank" rel="noopener">폴더 열기 ↗</a>');
  }catch(e){upMsg('<span class="warn">'+escH(e.message)+'</span>');$('upGo').disabled=false}
 };
-function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';hmRun++;$('hmQ').value='';$('hmRes').replaceChildren();$('hmGo').disabled=false;$('hmSInfo').textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';show();$('homeView').scrollTop=0}
+function goHome(){if(state.tool!=='home')lastWork={brand:state.brand,tool:state.tool};state.tool='home';hmRun++;$('hmQ').value='';$('hmRes').replaceChildren();$('hmGo').disabled=false;$('hmSInfo').textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';hmLastLive='';
+ /* 홈으로 오면 붙여넣은 슬라이드 링크·사진 찾기도 비움 (다음 작업은 새로 시작) */
+ linkRun++;lastLink='';$('prodInput').value='';$('prodInput').disabled=false;setInfo('');
+ pd.run++;pd.folder='';pd.lastAuto=undefined;pd.images=[];$('pdFolder').value='';$('pdPick').replaceChildren();$('pdGrid').replaceChildren();pdInfo('');
+ show();$('homeView').scrollTop=0}
 $('homeBtn').onclick=goHome;$('homeBtn').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}};
 function show(){
  const brand=BRANDS.find(b=>b.id===state.brand);brandSel.value=brand.id;
@@ -732,6 +736,7 @@ async function onLink(force){
 let linkTimer;
 $('prodInput').addEventListener('input',()=>{clearTimeout(linkTimer);linkTimer=setTimeout(()=>onLink(false),250)});
 $('prodInput').addEventListener('keydown',e=>{if(e.key==='Enter')onLink(true)});
+$('prodInput').addEventListener('paste',()=>{clearTimeout(linkTimer);linkTimer=setTimeout(()=>onLink(true),50)}); // 같은 링크를 다시 붙여넣어도 슬라이드의 최신 문안으로 새로 채움
 $('prodInput').addEventListener('focus',()=>$('prodInput').select());
 /* 연결 설정 창 */
 function openSettings(){const c=conn();$('setScript').value=c.scriptUrl.startsWith('__')?'':c.scriptUrl;$('setKey').value=c.key;$('setMsg').textContent='';$('connDlg').showModal()}
@@ -760,25 +765,31 @@ function renderSlots(){
 }
 async function loadFolder(force){
  const q=$('pdFolder').value.trim();if(!q)return;const id=parseFolder(q);
- if(!id){pdFindFolder(q);return}
+ if(!id){pdFindFolder(q,force);return}
  $('pdPick').replaceChildren();
  return openFolder(id,force,q)}
 /* 상세페이지 제작 시트(제품명 → 소스 사진·연출컷·누끼 폴더): 받아 두고 5분 지나면 뒤에서 새로 받음 */
 const PD_SHEET='ybk.pdSheet.v1';let pdSheet=null,pdSheetLoading=null;try{pdSheet=JSON.parse(localStorage.getItem(PD_SHEET)||'null')}catch(e){}
-function pdSheetLoad(){const c=conn();if(pdSheetLoading)return pdSheetLoading;if(pdSheet&&Date.now()-pdSheet.fetched<5*60*1000)return null;
+function pdSheetLoad(force){const c=conn();if(pdSheetLoading)return pdSheetLoading;if(!force&&pdSheet&&Date.now()-pdSheet.fetched<5*60*1000)return null;
  pdSheetLoading=jsonp(c.scriptUrl+'?sheet=1&key='+encodeURIComponent(c.key)).then(d=>{if(d&&d.ok&&d.products){pdSheet={fetched:Date.now(),products:d.products};try{localStorage.setItem(PD_SHEET,JSON.stringify(pdSheet))}catch(e){}}}).catch(()=>{}).finally(()=>{pdSheetLoading=null});return pdSheetLoading}
 function pdSheetFind(q,brand){if(!pdSheet)return [];const ws=q.split(/\s+/).map(hmNorm).filter(Boolean),full=ws.join('');if(!ws.length)return [];
  const hit=pdSheet.products.filter(p=>(!brand||p.brands.includes(brand))&&ws.every(w=>hmNorm(p.name).includes(w)));
  hit.sort((a,b)=>(hmNorm(b.name)===full)-(hmNorm(a.name)===full));return hit}
 /* 제품 이름 → 먼저 시트에서, 없으면 제품 목록(검색창과 같은 목록)에서 폴더 고르기 */
-async function pdFindFolder(q){const box=$('pdPick');box.replaceChildren();const brand=curBrand()&&curBrand().id;
+async function pdFindFolder(q,fresh){const box=$('pdPick');box.replaceChildren();const brand=curBrand()&&curBrand().id;
+ if(fresh){pdInfo('<span class="spin"></span> 시트·드라이브에서 새로 찾는 중…');const ws=[pdSheetLoad(true),hmIndexLoad(true)].filter(Boolean);if(ws.length)await Promise.race([Promise.all(ws),new Promise(r=>setTimeout(r,10000))]);if($('pdFolder').value.trim()!==q)return}
  if(!pdSheet){pdInfo('<span class="spin"></span> 제품 시트 받는 중… (처음 한 번만)');const w=pdSheetLoad();if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}else pdSheetLoad();
  const sh=pdSheetFind(q,brand);
  if(sh.length){
   if(sh.length===1||hmNorm(sh[0].name)===hmNorm(q)&&!sh.slice(1).some(p=>hmNorm(p.name)===hmNorm(q))){if(sh.length>1)pdPickList(sh,q,box,0);openFolder(sh[0].folders,false,q,sh[0].name);return}
   pdInfo('시트에서 제품 '+sh.length+'개를 찾았어요. 사진을 볼 제품을 골라 주세요.');pdPickList(sh,q,box,-1);return}
  if(!hmIndex){pdInfo('<span class="spin"></span> 제품 목록 받는 중… (처음 한 번만)');const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}
- const r=hmFind(q,brand);if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품을 시트와 드라이브에서 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
+ let r=hmFind(q,brand);
+ if(!r||!r.products.length){ // 목록에 없으면 드라이브 전체에서 직접 찾음 (새로 만든 폴더도 찾게)
+  pdInfo('<span class="spin"></span> 드라이브에서 ‘'+esc(q)+'’ 직접 찾는 중… (몇 초 걸려요)');const c=conn();
+  try{const d=await jsonp(c.scriptUrl+'?search='+encodeURIComponent(q)+'&lite=1&key='+encodeURIComponent(c.key));if($('pdFolder').value.trim()!==q)return;if(d&&d.ok&&d.products&&d.products.length)r={products:d.products.slice(0,8),more:d.products.length>8||!!d.more,total:d.products.length}}catch(e){}
+ }
+ if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품을 시트와 드라이브에서 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
  if(r.products.length===1){openFolder(r.products[0].id,false,q);return}
  pdInfo('제품 '+r.total+'개'+(r.more?' 중 최근 8개':'')+'를 찾았어요. 사진을 볼 제품을 골라 주세요.');
  for(const p of r.products){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.parent;b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.id,false,q)};box.append(b)}}
@@ -832,7 +843,9 @@ async function placePhoto(im,fig){
 }
 function toggleDrawer(open){
  const dr=$('photoDrawer');dr.hidden=!open;if(open)$('auditPanel').hidden=true;$('stage').classList.toggle('withDrawer',open);clearInterval(pd.timer);
- if(open){if(!$('pdFolder').value){const f=detailFrame(),k=f&&f.contentDocument&&f.contentDocument.getElementById('korean'),v=(k&&k.value.trim())||load('photoFolder');if(v)$('pdFolder').value=v}renderSlots();pd.timer=setInterval(renderSlots,1500);if($('pdFolder').value&&!pd.images.length)loadFolder(true)}
+ if(open){const f=detailFrame(),k=f&&f.contentDocument&&f.contentDocument.getElementById('korean'),v=(k&&k.value.trim())||'';
+  if(v!==pd.lastAuto){pd.lastAuto=v;$('pdFolder').value=v;pd.folder='';$('pdPick').replaceChildren();$('pdGrid').replaceChildren();pd.images=[];pdInfo(v?'':'제품 이름이나 폴더 링크를 넣으면 새로 찾아요.')}
+  renderSlots();pd.timer=setInterval(renderSlots,1500);if($('pdFolder').value&&!pd.images.length)loadFolder(true);else if(!$('pdFolder').value)setTimeout(()=>$('pdFolder').focus(),50)}
 }
 $('photoBtn').onclick=()=>{if($('photoDrawer').hidden)pdSheetLoad();toggleDrawer($('photoDrawer').hidden)};$('pdClose').onclick=()=>toggleDrawer(false);
 $('pdFolder').addEventListener('input',()=>{clearTimeout(pd.t2);pd.t2=setTimeout(()=>loadFolder(false),300)});
