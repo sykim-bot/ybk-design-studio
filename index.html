@@ -116,6 +116,7 @@ button.aItem{cursor:pointer}button.aItem:hover{border-color:#999}
 .pdBody{padding:0 16px;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
 .pdBody input{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;width:100%}
 .pdInfo{color:var(--muted);line-height:1.5;min-height:1.5em}.pdInfo .warn{color:#ad2525}.pdInfo b{color:var(--ink)}
+.pdPick{display:flex;flex-direction:column;gap:6px}.pdPick:empty{display:none}.pdPick button{display:flex;justify-content:space-between;gap:10px;text-align:left;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:13px}.pdPick button:hover,.pdPick button.on{border-color:var(--accent);background:#fff8e6}.pdPick small{color:#8a8a84;white-space:nowrap}
 .pdSlots{display:flex;flex-wrap:wrap;gap:6px}
 .pdSlots button{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
 .pdSlots button.on{background:var(--accent);border-color:var(--accent);color:var(--accentInk);font-weight:700}
@@ -298,8 +299,9 @@ body.isHome .tabs button[aria-selected]{background:transparent;color:#55554f;box
  <aside class="photoDrawer" id="photoDrawer" hidden>
   <div class="pdHead"><b>드라이브 사진</b><button type="button" id="pdClose" aria-label="닫기">✕</button></div>
   <div class="pdBody">
-   <input id="pdFolder" placeholder="드라이브 사진 폴더 링크를 붙여넣어 주세요" autocomplete="off">
-   <div class="pdInfo" id="pdInfo">사진이 들어 있는 드라이브 폴더 링크를 붙여넣으면 하위 폴더 사진까지 보여요.</div>
+   <input id="pdFolder" placeholder="제품 이름으로 찾기 · 또는 폴더 링크 붙여넣기" autocomplete="off">
+   <div class="pdInfo" id="pdInfo">제품 이름을 치면 드라이브에서 그 제품 폴더를 바로 찾아요. 폴더 링크를 붙여넣어도 돼요.</div>
+   <div class="pdPick" id="pdPick"></div>
    <div class="pdSlots" id="pdSlots"></div>
    <div class="pdGrid" id="pdGrid"></div>
   </div>
@@ -491,7 +493,7 @@ function hmBuiltText(){if(!hmIndex)return'';return ' (제품 목록 기준: '+hm
 let hmTypeT=0,hmLastLive='';
 function hmLive(){const q=$('hmQ').value.trim(),info=$('hmSInfo'),res=$('hmRes');if(q===hmLastLive)return;hmLastLive=q;
  if(!q){res.replaceChildren();info.textContent='제품 이름으로 찾으면 드라이브의 상세페이지·썸네일 이미지를 제품별로 모아 보여줘요.';return}
- const d=hmFind(q);if(!d)return;
+ const d=hmFind(q);if(!d){hmLastLive='';info.textContent='제품 목록 받는 중… 잠깐만요.';hmIndexLoad();return}
  if(d.products.length){++hmRun;hmDraw(d,res);info.textContent='제품 '+d.total+'개'+(d.more?' 중 최근 8개':'')+'를 찾았어요'+hmBuiltText()+'. 사진을 누르면 드라이브에서 열리고, ⬇ 다운로드로 바로 받을 수 있어요.'}
  else{res.replaceChildren();info.textContent='제품 목록에 ‘'+q+'’가 없어요. 찾기를 누르면 드라이브 전체에서 직접 찾아볼게요.'}}
 $('hmQ').addEventListener('input',()=>{clearTimeout(hmTypeT);hmTypeT=setTimeout(hmLive,90)});
@@ -499,6 +501,7 @@ $('hmQ').addEventListener('focus',()=>hmIndexLoad());
 setTimeout(()=>hmIndexLoad(),0); // 아래쪽 연결 설정(CONNECT_DEFAULT)이 준비된 뒤에 받기
 $('hmSearch').onsubmit=async e=>{e.preventDefault();const q=$('hmQ').value.trim();const info=$('hmSInfo'),res=$('hmRes');
  if(!q){info.textContent='찾을 제품 이름을 넣어 주세요.';return}
+ if(!hmIndex){info.textContent='제품 목록 받는 중… (처음 한 번만)';const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))])} // 목록이 아직이면 먼저 기다렸다 찾음
  const fromIndex=hmFind(q);if(fromIndex&&fromIndex.products.length){hmLastLive='';hmLive();return} // 목록에 있으면 바로, 없으면 드라이브에서 직접 찾음
  const c=conn();if(!/^https:\/\/script\.google\.com\//.test(c.scriptUrl||'')){info.innerHTML='<span class="warn">드라이브 연결이 설정되지 않았어요.</span>';return}
  const run=++hmRun;const hit=hmGet(q);
@@ -735,11 +738,21 @@ function renderSlots(){
 }
 async function loadFolder(force){
  const q=$('pdFolder').value.trim();if(!q)return;const id=parseFolder(q);
- if(!id){pdInfo('<span class="warn">드라이브 폴더 링크(…/folders/…)를 붙여넣어 주세요.</span>');return}
+ if(!id){pdFindFolder(q);return}
+ $('pdPick').replaceChildren();
+ return openFolder(id,force,q)}
+/* 제품 이름 → 제품 목록(검색창과 같은 목록)에서 폴더 고르기 */
+async function pdFindFolder(q){const box=$('pdPick');box.replaceChildren();
+ if(!hmIndex){pdInfo('<span class="spin"></span> 제품 목록 받는 중… (처음 한 번만)');const w=hmIndexLoad()||hmIndexLoading;if(w)await Promise.race([w,new Promise(r=>setTimeout(r,8000))]);if($('pdFolder').value.trim()!==q)return}
+ const r=hmFind(q);if(!r||!r.products.length){pdInfo('<span class="warn">‘'+esc(q)+'’ 제품 폴더를 못 찾았어요. 이름 일부만 넣어 보거나, 폴더 링크를 붙여넣어 주세요.</span>');return}
+ if(r.products.length===1){openFolder(r.products[0].id,false,q);return}
+ pdInfo('제품 '+r.total+'개'+(r.more?' 중 최근 8개':'')+'를 찾았어요. 사진을 볼 제품을 골라 주세요.');
+ for(const p of r.products){const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=p.name;b.querySelector('small').textContent=p.parent;b.onclick=()=>{for(const x of box.children)x.classList.toggle('on',x===b);openFolder(p.id,false,q)};box.append(b)}}
+async function openFolder(id,force,q){
  if(!force&&id===pd.folder)return;pd.folder=id;save('photoFolder',q);
- const run=++pd.run,c=conn();$('pdGrid').replaceChildren();pdInfo('<span class="spin"></span> 폴더에서 사진을 찾는 중… (사진이 많으면 20초쯤 걸려요)');
+ const run=++pd.run,c=conn();$('pdGrid').replaceChildren();pdInfo('<span class="spin"></span> 폴더에서 사진을 찾는 중…');
  try{
-  const d=await jsonp(c.scriptUrl+'?folder='+encodeURIComponent(id)+'&key='+encodeURIComponent(c.key));if(run!==pd.run)return;
+  const d=await jsonp(c.scriptUrl+'?folder='+encodeURIComponent(id)+'&lite=1&key='+encodeURIComponent(c.key));if(run!==pd.run)return;
   if(!d||!d.ok)throw Error(/문서 ID/.test((d&&d.error)||'')?'연결된 웹 앱이 아직 사진 기능이 없는 버전이에요. ⚙ 연결 설정의 주소가 방금 재배포한 웹 앱 주소와 같은지 확인해 주세요. (받은 응답: '+d.error+')':((d&&d.error)||'폴더를 열지 못했어요.'));
   pd.images=d.images||[];
   if(!pd.images.length){pdInfo('<b>'+esc(d.name)+'</b> 폴더에 사진이 없어요.');return}
@@ -749,7 +762,7 @@ async function loadFolder(force){
    if(im.path!==path){path=im.path;if(path){const g=document.createElement('div');g.className='pdGroup';g.textContent=path.replace(/ \/ $/,'');grid.append(g)}}
    const fig=document.createElement('figure');fig.dataset.id=im.id;fig.title=im.path+im.name;
    fig.innerHTML='<img alt="" loading="lazy"><span class="tag" hidden></span><figcaption></figcaption>';
-   fig.querySelector('img').src=im.thumb||'';fig.querySelector('figcaption').textContent=im.name;fig.onclick=()=>placePhoto(im,fig);grid.append(fig)}
+   hmThumb(fig.querySelector('img'),im);fig.querySelector('figcaption').textContent=im.name;fig.onclick=()=>placePhoto(im,fig);grid.append(fig)}
   renderSlots();
  }catch(e){if(run===pd.run){pd.folder='';pdInfo('<span class="warn">'+esc(e.message)+'</span>')}}
 }
@@ -774,7 +787,7 @@ async function placePhoto(im,fig){
 }
 function toggleDrawer(open){
  const dr=$('photoDrawer');dr.hidden=!open;if(open)$('auditPanel').hidden=true;$('stage').classList.toggle('withDrawer',open);clearInterval(pd.timer);
- if(open){if(!$('pdFolder').value){const v=load('photoFolder');if(v)$('pdFolder').value=v}renderSlots();pd.timer=setInterval(renderSlots,1500);if($('pdFolder').value&&!pd.images.length)loadFolder(true)}
+ if(open){if(!$('pdFolder').value){const f=detailFrame(),k=f&&f.contentDocument&&f.contentDocument.getElementById('korean'),v=(k&&k.value.trim())||load('photoFolder');if(v)$('pdFolder').value=v}renderSlots();pd.timer=setInterval(renderSlots,1500);if($('pdFolder').value&&!pd.images.length)loadFolder(true)}
 }
 $('photoBtn').onclick=()=>toggleDrawer($('photoDrawer').hidden);$('pdClose').onclick=()=>toggleDrawer(false);
 $('pdFolder').addEventListener('input',()=>{clearTimeout(pd.t2);pd.t2=setTimeout(()=>loadFolder(false),300)});
