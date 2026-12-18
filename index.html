@@ -912,10 +912,10 @@ function auditLabel(f,add){
   if(want.join()!==now.join())add(3,'warn','라벨 규격 확인: 슬라이드 메모 '+m[0]+' / 현재 '+szTxt,sz);else add(3,'ok','라벨 규격 '+szTxt+' (슬라이드 메모와 같아요)',sz)}
  else if(sz)add(3,'info','라벨 규격: '+szTxt,sz);
  if(ii>=0&&!tagsIn(secs[ii].body).has('규격'))add(3,'warn','제품 정보에 [규격](제품 크기)이 없어요',secEl(ii));
- const bl=[];secs.forEach((s,i)=>String(s.body).split('\n').forEach(l=>{if(/^\s*\*\*/.test(l))bl.push({l,i})}));
+ const bl=[];secs.forEach((s,i)=>String(s.body).split('\n').forEach(l=>{if(/\*\*/.test(l))bl.push({l,i})}));
  const rb=d.querySelectorAll('#paper b.ybkBold').length;
  if(bl.length!==rb)add(3,'warn','굵게 표시한 줄 '+bl.length+'개 중 라벨에 굵게 나온 줄은 '+rb+'개예요',d.getElementById('paper'));
- bl.forEach(b=>add(3,'info','굵게: '+short(b.l.replace(/^\s*\*\*\s*/,'')),secEl(b.i)));
+ bl.forEach(b=>add(3,'info','굵게: '+short(b.l.replace(/\*\*/g,'').trim()),secEl(b.i)));
  if(!bl.length)add(3,'info','굵게 처리한 줄이 없어요');
 }
 function auditDetail(f,add){
