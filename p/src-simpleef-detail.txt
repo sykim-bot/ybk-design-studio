@@ -78,13 +78,18 @@ const fire=(el,...t)=>t.forEach(x=>el.dispatchEvent(new Event(x,{bubbles:true}))
 const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
 const CTL=['paste','showRenewal','renewalText','foodCheck','useGuide','guideMode','guideNote'];
 function msg(t,bad){const go=()=>{const s=document.getElementById('status');if(s){s.textContent=t;s.style.color=bad?'#ad2525':''}};go();setTimeout(go,900)}
-async function saveWork(){
+/* pack: 지금 작업을 꺼냄(사진은 파일 그대로) · apply: 다시 넣음. 사이트의 자동 저장도 이걸 씀 */
+function packWork(){
  const w={app:'ybk-detail',v:1,tool:document.title,saved:new Date().toISOString(),fields:{},ctl:{},steps:[],photos:{}};
  document.querySelectorAll('#fields textarea,#fields input').forEach(e=>{if(e.id)w.fields[e.id]=e.value});
  w.points=document.querySelectorAll('#fields [id^=POINT_][id$=_TITLE]').length;
  for(const id of CTL){const e=document.getElementById(id);if(e)w.ctl[id]=e.type==='checkbox'?e.checked:e.value}
  w.steps=[...document.querySelectorAll('#steps textarea')].map(e=>e.value);
- for(const k in O){if(!O[k].file)continue;w.photos[k]={name:O[k].file.name,data:await fileURL(O[k].file),edit:P[k]||DEF()}}
+ for(const k in O){if(!O[k].file)continue;w.photos[k]={name:O[k].file.name,data:O[k].file,edit:{...(P[k]||DEF())}}}
+ return w;
+}
+async function saveWork(){
+ const w=packWork();for(const k in w.photos)w.photos[k].data=await fileURL(w.photos[k].data);
  const name=((w.fields.PRODUCT_KO||'상세페이지').replace(/[\\/:*?">|\n]/g,' ').trim()||'상세페이지')+'_작업.ybkdetail.json';
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(w)],{type:'application/json'}));a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
  msg('작업 파일을 저장했어요: '+name+' (사진 '+Object.keys(w.photos).length+'장 포함)');
@@ -94,6 +99,9 @@ async function setCount(sel,n,plus,minus){for(let i=0;i20;i++){const c=docume
 async function loadWork(file){
  let w;try{w=JSON.parse(await file.text())}catch(e){msg('작업 파일을 읽지 못했어요.',true);return}
  if(!w||w.app!=='ybk-detail'){msg('상세페이지 작업 파일이 아니에요.',true);return}
+ const n=await applyWork(w);msg('작업 파일을 불러왔어요 (사진 '+n+'장).');
+}
+async function applyWork(w){
  if(w.points)await setCount('#fields [id^=POINT_][id$=_TITLE]',w.points,'plus','minus');
  for(const id in w.fields){const e=document.getElementById(id);if(e){e.value=w.fields[id];fire(e,'input','change')}}
  for(const id in w.ctl){const e=document.getElementById(id);if(!e)continue;if(e.type==='checkbox')e.checked=!!w.ctl[id];else e.value=w.ctl[id];fire(e,'input','change')}
@@ -101,10 +109,11 @@ async function loadWork(file){
  /* 지금 들어 있는 사진 중 파일에 없는 칸은 비움 */
  for(const k of Object.keys(O))if(!w.photos[k]){const el=document.getElementById(k);if(el){el.value='';fire(el,'change')}}
  let n=0;for(const k in w.photos||{}){const el=document.getElementById(k),ph=w.photos[k];if(!el||!ph.data)continue;
-  const blob=await (await fetch(ph.data)).blob(),f=new File([blob],ph.name||k+'.jpg',{type:blob.type||'image/jpeg'});
+  const blob=typeof ph.data==='string'?await (await fetch(ph.data)).blob():ph.data,f=new File([blob],ph.name||k+'.jpg',{type:blob.type||'image/jpeg'});
   PEND[k]=ph.edit||null;const dt=new DataTransfer();dt.items.add(f);el.files=dt.files;fire(el,'change');n++}
- setTimeout(rerender,400);msg('작업 파일을 불러왔어요 (사진 '+n+'장).');
+ setTimeout(rerender,400);return n;
 }
+window.ybkWork={pack:packWork,apply:applyWork};
 /* 상세페이지 JPG를 드라이브에 바로 올리기: 그림은 JPG 저장과 똑같이 만들고, 올리는 건 사이트(부모 창)가 해요 */
 function driveSave(){
  if(!parent||typeof parent.ybkDriveSave!=='function'){msg('드라이브 저장은 YBK Design Studio 사이트에서만 돼요.',true);return}
