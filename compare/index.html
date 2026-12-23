@@ -18,8 +18,10 @@ main{flex:1;min-height:0;display:flex}
 #v{flex:1;min-width:0;display:flex;gap:2px;position:relative;background:var(--line);--x:50%}
 .p{flex:1;min-width:0;position:relative;overflow:hidden;background:#fff;cursor:grab;touch-action:none;user-select:none}.p:active{cursor:grabbing}
 .mk .p{cursor:crosshair}.al .p{cursor:move}
-.s{position:absolute}.s img{position:absolute;display:block;pointer-events:none;max-width:none}
-.t{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:6px;align-items:center}
+.s{position:absolute}.s .pic{position:absolute;display:block;pointer-events:none;max-width:none}
+.fx{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.i .fx .sg{margin:0 0 8px;gap:4px}.i .fx .sg button{flex:1;padding:4px 2px;font-size:12px}.i .fx textarea{background:#fff;border-color:var(--b)}
+.fx summary{cursor:pointer;margin-top:8px;font-size:13px}.fx label{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:13px;margin-top:4px}.fx input{width:100%}.fx p{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.t{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px)}
 .t span{padding:5px 10px;border-radius:6px;background:var(--ink);color:#fff;font-weight:700}.b .t span{background:var(--b)}.t button{padding:4px 10px}
 .drop{position:absolute;inset:64px 24px 24px;border:2px dashed #b9b9b1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;z-index:2;white-space:normal;color:var(--soft);background:#fff}
 .drop b{font-size:17px;color:var(--ink)}.over .drop,.p.over{background:#eef4ff}.p.over:after{content:"";position:absolute;inset:0;border:3px solid var(--b);z-index:6;pointer-events:none}
@@ -40,14 +42,14 @@ h2{font-size:15px;margin:0 0 8px}.soft{color:var(--soft);margin:0 0 12px}
 @media(max-width:760px){main{flex-direction:column}#v{flex:1.7}aside{width:auto;flex:1;border-left:0;border-top:1px solid var(--line)}.end{margin-left:0}}
 </style></head><body>
 <header>
-<div class="row"><h1>목업·실사 비교</h1><div id="tabs"></div><button id="add">+ 제품 추가</button><button id="ren">이름 바꾸기</button><button id="del">제품 삭제</button><button id="imp">불러오기</button><button id="exp">비교 파일 저장</button></div>
+<div class="row"><h1>목업·실사 비교</h1><div id="tabs"></div><button id="add">+ 제품 추가</button><button id="ren">이름 바꾸기</button><button id="del">제품 삭제</button><button id="imp">불러오기</button><button id="exp">비교 파일 저장</button><button id="dl" disabled>고친 목업 받기</button></div>
 <div class="row"><button data-o="side">나란히</button><button data-o="sl">겹쳐보기</button><button data-o="df">차이만 보기</button>
 <span style="width:12px"></span><button id="mk" aria-pressed="false">다른 곳 표시하기</button><button id="al" aria-pressed="false">목업 위치 맞추기</button><button id="ar" hidden>위치 되돌리기</button>
 <span class="row end"><button id="vis" aria-pressed="true">표시 상자</button><button id="mi" aria-label="축소">−</button><span id="z">100%</span><button id="pl" aria-label="확대">+</button><button id="fit">전체 보기</button></span></div>
 </header>
 <main><div id="v">
 <div class="p a"><div class="t"><span>실사</span><button data-ch="a">사진 바꾸기</button><button data-rm="a">사진 지우기</button></div><div class="s"></div><button class="drop" data-ch="a"><b>실사 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
-<div class="p b"><div class="t"><span>목업</span><button data-ch="b">사진 바꾸기</button><button data-rm="b">사진 지우기</button></div><div class="s"></div><button class="drop" data-ch="b"><b>목업 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
+<div class="p b"><div class="t"><span>목업</span><button data-ch="b">사진 바꾸기</button><button data-rm="b">사진 지우기</button><button id="bf" aria-pressed="false" hidden>고치기 전 보기</button></div><div class="s"></div><button class="drop" data-ch="b"><b>목업 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
 <div id="h"></div></div>
 <aside><h2 id="cnt">표시한 곳</h2><p class="soft" id="help"></p><div id="l"></div></aside></main>
 <input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="file2" accept=".html" hidden><div id="msg" role="status" hidden></div>
@@ -65,32 +67,91 @@ function open(){return new Promise(r=>{if(SHARED)return r(null);try{const q=inde
 const st=m=>db.transaction('items',m).objectStore('items');
 function save(it=cur){if(!db)return;const q=st('readwrite').put(it);q.transaction.onabort=q.onerror=()=>say('저장 공간이 부족해요. 비교 파일로 저장한 뒤 안 쓰는 제품을 지워주세요.')}
 const clean=o=>{const im=x=>typeof x==='string'&&/^data:image\/(png|jpe?g|webp|gif|avif|bmp);base64,/.test(x)?x:'',n=(x,d)=>Number.isFinite(+x)?+x:d,j=o.adj||{};
-return{...blank(String(o.name||'제품').slice(0,60)),a:im(o.a),b:im(o.b),adj:{s:n(j.s,1)||1,x:n(j.x,0),y:n(j.y,0)},marks:(Array.isArray(o.marks)?o.marks:[]).map(m=>({id:uid(),x:n(m.x,0),y:n(m.y,0),w:n(m.w,.1),h:n(m.h,.1),k:m.k==='c'?'c':'d',t:String(m.t||'')}))}};
+return{...blank(String(o.name||'제품').slice(0,60)),a:im(o.a),b:im(o.b),adj:{s:n(j.s,1)||1,x:n(j.x,0),y:n(j.y,0)},marks:(Array.isArray(o.marks)?o.marks:[]).map(m=>({id:uid(),x:n(m.x,0),y:n(m.y,0),w:n(m.w,.1),h:n(m.h,.1),k:m.k==='c'?'c':'d',t:String(m.t||''),...(m.fix?{fix:cleanFix(m.fix,n)}:{})}))}};
+const cleanFix=(f,n)=>({type:['text','real','erase'].includes(f.type)?f.type:'text',text:String(f.text||'').slice(0,300),r:rect(f.r,n),q:rect(f.q,n),col:/^#[0-9a-f]{6}$/i.test(f.col)?f.col:'',wt:n(f.wt,0),fs:n(f.fs,100),wx:n(f.wx,100),dx:n(f.dx,0),dy:n(f.dy,0),ro:n(f.ro,0)});
+const rect=(r,n)=>[0,1,2,3].map(i=>n((r||[])[i],i<2?0:.1));
 
 const F=()=>dim.a||dim.b||[1000,1000];
 const base=()=>{const[w,h]=F();return Math.min(P[0].clientWidth/w,P[0].clientHeight/h)};
 function draw(){const[w,h]=F(),f=base()*z,W=P[0].clientWidth,H=P[0].clientHeight;
-S.forEach((s,i)=>{s.style.cssText=`width:${w*f}px;height:${h*f}px;left:${W/2-cx*w*f}px;top:${H/2-cy*h*f}px`;const g=s.querySelector('img'),d=dim[i?'b':'a'];if(!g||!d)return;
-const j=i?cur.adj:{s:1,x:0,y:0},q=Math.min(w/d[0],h/d[1])*j.s,gw=d[0]*q/w,gh=d[1]*q/h;g.style.cssText=`width:${gw*100}%;height:${gh*100}%;left:${(.5+j.x-gw/2)*100}%;top:${(.5+j.y-gh/2)*100}%`});$('#z').textContent=Math.round(z*100)+'%'}
+S.forEach((s,i)=>{s.style.cssText=`width:${w*f}px;height:${h*f}px;left:${W/2-cx*w*f}px;top:${H/2-cy*h*f}px`;const g=s.querySelector('.pic'),k=i?'b':'a';if(!g||!dim[k])return;
+const p=place(k);g.style.cssText=`width:${p.w*100}%;height:${p.h*100}%;left:${p.x*100}%;top:${p.y*100}%`});$('#z').textContent=Math.round(z*100)+'%'}
+function place(k){const[w,h]=F(),d=dim[k],j=k==='b'?cur.adj:{s:1,x:0,y:0},q=Math.min(w/d[0],h/d[1])*j.s,gw=d[0]*q/w,gh=d[1]*q/h;return{w:gw,h:gh,x:.5+j.x-gw/2,y:.5+j.y-gh/2}}
+const inPic=(k,m)=>{const p=place(k);return[(m.x-p.x)/p.w,(m.y-p.y)/p.h,m.w/p.w,m.h/p.h]};
+
+/* 목업 고치기: 표시한 상자 안만 다시 그린다. 원본 사진은 그대로 두고 고친 내용만 따로 저장한다 */
+let pics=[null,null],font=null;
+const FONT='"PretendardFix","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const loadFont=()=>font||(font=(async()=>{try{const f=new FontFace('PretendardFix','url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2)',{weight:'45 920'});document.fonts.add(await f.load())}catch(e){say('글꼴을 못 받아서 기본 글꼴로 써요. 인터넷 연결을 확인해주세요.')}})());
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c};
+const cx2=c=>c.getContext('2d',{willReadFrequently:true});
+/* 한 방향 최댓값(sg=1)·최솟값(sg=-1) 필터 */
+function slide(a,n,m,st,ln,r,sg){const o=new Float32Array(a.length),q=new Int32Array(n);for(let j=0;j<m;j++){let hd=0,tl=0;for(let i=0;i<n+r;i++){if(i<n){const v=a[j*ln+i*st]*sg;while(tl>hd&&a[j*ln+q[tl-1]*st]*sg<=v)tl--;q[tl++]=i}const c=i-r;if(c>=0){while(q[hd]<c-r)hd++;o[j*ln+c*st]=a[j*ln+q[hd]*st]}}}return o}
+/* 투명한 자리(누끼 바깥)는 같은 줄에서 가장 가까운 불투명한 색으로 채워 계산에서 튀지 않게 한다 */
+function solid(d,w,h){const o=new Uint8ClampedArray(d);for(let y=0;y<h;y++){const s=[];for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>250)s.push(x);if(!s.length||s.length===w)continue;let j=0;for(let x=0;x<w;x++){while(j+1<s.length&&Math.abs(s[j+1]-x)<=Math.abs(s[j]-x))j++;if(d[(y*w+x)*4+3]<=250)for(let k=0;k<3;k++)o[(y*w+x)*4+k]=d[(y*w+Math.max(s[0],Math.min(s[s.length-1],s[j]+(x>s[j]?-2:2))))*4+k]}}return o}
+/* 글자를 걷어낸 바탕(명암 포함)을 색마다 추정한다 */
+function bgMap(d,w,h){const r=Math.round(Math.max(3,Math.min(60,h*.2)));return[0,1,2].map(k=>{let a=new Float32Array(w*h),H=new Uint32Array(256),s=0;for(let i=0;i<w*h;i++){a[i]=d[i*4+k];H[d[i*4+k]]++;s+=a[i]}let md=0,c=0;while((c+=H[md])<w*h/2)md++;const g=s/(w*h)<=md?1:-1;for(const e of[g,-g]){a=slide(a,w,h,1,w,r,e);a=slide(a,h,w,w,1,r,e)}return a})}
+/* 상자 안에서 글자 찾기: 바탕색과 먼 점을 글자로 보고, 가장 진한 한 줄의 자리·색·굵기를 잰다 */
+function ink(d,w,h){d=solid(d,w,h);const bg=bgMap(d,w,h),D=new Float32Array(w*h),hist=new Float64Array(256);for(let i=0;i<w*h;i++){D[i]=Math.hypot(d[i*4]-bg[0][i],d[i*4+1]-bg[1][i],d[i*4+2]-bg[2][i]);hist[Math.min(255,D[i]*255/442|0)]++}
+let sum=0;hist.forEach((c,i)=>sum+=c*i);let wb=0,sb=0,best=0,th=0;for(let i=0;i<256;i++){wb+=hist[i];sb+=hist[i]*i;const wf=w*h-wb;if(!wb||!wf)continue;const v=wb*wf*(sb/wb-(sum-sb)/wf)**2;if(v>best){best=v;th=i}}th=Math.max(18,(th+1)*442/255);
+const rows=[];for(let y=0;y<h;y++){let c=0;for(let x=0;x<w;x++)if(D[y*w+x]>th)c++;rows.push(c)}
+const runs=[];let r=null,gap=Math.max(1,h*.06|0),em=0;rows.forEach((c,y)=>{if(c){if(!r||em>gap)runs.push(r=[y,y,0]);r[1]=y;r[2]+=c;em=0}else em++});if(!runs.length)return null;
+const[y0,y1]=runs.reduce((a,b)=>b[2]>a[2]?b:a);let x0=w,x1=0;const L=[];for(let y=y0;y<=y1;y++)for(let x=0;x<w;x++)if(D[y*w+x]>th){x0=Math.min(x0,x);x1=Math.max(x1,x);L.push(y*w+x)}
+L.sort((a,b)=>D[b]-D[a]);const top=L.slice(0,Math.max(1,L.length*.1|0)),ref=D[top[top.length-1]],col=[0,1,2].map(k=>Math.round(top.reduce((s,i)=>s+d[i*4+k],0)/top.length));
+let cov=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)cov+=Math.min(1,D[y*w+x]/ref);return{D,th,y0,y1:y1+1,x0,x1:x1+1,col,ref,cov:cov/((x1+1-x0)*(y1+1-y0))}}
+function erase(g,X,Y,w,h,k){const rr=Math.max(2,Math.round((k.y1-k.y0)*.08)),pd=rr+4,W=w+pd*2,H=h+pd*2,im=g.getImageData(X-pd,Y-pd,W,H),raw=im.data,d=solid(raw,W,H),M=new Uint8Array(W*H);
+for(let y=k.y0;y<k.y1;y++)for(let x=0;x<w;x++)if(k.D[y*w+x]>k.th*.6)for(let j=-rr;j<=rr;j++)for(let i=-rr;i<=rr;i++)if(i*i+j*j<=rr*rr)M[(y+pd+j)*W+x+pd+i]=1;
+for(let i=0;i<W*H;i++)if(!raw[i*4+3])M[i]=0;
+const N=[-1,1,-W,W,-W-1,-W+1,W-1,W+1],all=[];let left=[];M.forEach((m,i)=>{if(m){left.push(i);all.push(i)}});
+while(left.length){const now=[],rest=[];for(const i of left){const s=[0,0,0,0];for(const n of N)if(M[i+n]===0){s[3]++;for(let c=0;c<3;c++)s[c]+=d[(i+n)*4+c]}s[3]?now.push([i,s]):rest.push(i)}if(!now.length)break;for(const[i,s]of now){for(let c=0;c<3;c++)d[i*4+c]=s[c]/s[3];M[i]=0}left=rest}
+for(let t=0;t<30;t++)for(const i of all)for(let c=0;c<3;c++)d[i*4+c]=(d[(i-1)*4+c]+d[(i+1)*4+c]+d[(i-W)*4+c]+d[(i+W)*4+c])/4;
+for(const i of all)for(let c=0;c<3;c++)raw[i*4+c]=d[i*4+c];g.putImageData(im,X-pd,Y-pd)}
+/* 글자 잉크가 정확히 bw x bh 칸에 차게 그린다 */
+function write(g,t,wt,bx,by,bw,bh,o){g.save();g.font=`${wt} 200px ${FONT}`;g.textBaseline='alphabetic';const m=g.measureText(t),iw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight||1,ih=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent||1,s=bh/ih*o.fs/100;
+g.translate(bx+bw/2+o.dx/100*bh,by+bh/2+o.dy/100*bh);g.rotate(o.ro*Math.PI/180);g.scale(bw/iw*o.wx/100,s);g.fillText(t,m.actualBoundingBoxLeft-iw/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);g.restore()}
+function autoWt(t,k){const bh=64,bw=Math.min(3000,Math.round(bh*(k.x1-k.x0)/(k.y1-k.y0))),c=cv(bw,bh),g=cx2(c);let b=[9,400];for(let wt=100;wt<=900;wt+=50){g.clearRect(0,0,bw,bh);write(g,t,wt,0,0,bw,bh,{fs:100,wx:100,dx:0,dy:0,ro:0});const d=g.getImageData(0,0,bw,bh).data;let s=0;for(let i=3;i<d.length;i+=4)s+=d[i];const e=Math.abs(s/255/(bw*bh)-k.cov);if(e<b[0])b=[e,wt]}return Math.max(100,b[1]-75)/* 사진 속 글자는 번져서 실제보다 두껍게 재진다 */}
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+const live=m=>m.fix&&(m.fix.type!=='text'||m.fix.text.trim());
+function paint(){const B=pics[1],c=cv(B.naturalWidth,B.naturalHeight),g=cx2(c);g.drawImage(B,0,0);
+for(const m of cur.marks){if(!live(m))continue;const f=m.fix,X=Math.max(0,Math.round(f.r[0]*c.width)),Y=Math.max(0,Math.round(f.r[1]*c.height)),w=Math.min(c.width,Math.round((f.r[0]+f.r[2])*c.width))-X,h=Math.min(c.height,Math.round((f.r[1]+f.r[3])*c.height))-Y;if(w<3||h<3)continue;
+const im=g.getImageData(X,Y,w,h);
+if(f.type==='real'){const A=pics[0];if(!A)continue;const t=cv(w,h),q=cx2(t);q.imageSmoothingQuality='high';q.drawImage(A,f.q[0]*A.naturalWidth,f.q[1]*A.naturalHeight,f.q[2]*A.naturalWidth,f.q[3]*A.naturalHeight,0,0,w,h);const s=q.getImageData(0,0,w,h),a=ink(s.data,w,h),b=ink(im.data,w,h);if(!a)continue;if(b)erase(g,X,Y,w,h,b);const co=(b||a).col;
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,v=a.D[i],o=y<a.y0-2||y>a.y1+1?0:Math.max(0,Math.min(1,(v-a.th*.35)/(a.ref-a.th*.35)));for(let k=0;k<3;k++)s.data[i*4+k]=co[k];s.data[i*4+3]=o*255}q.putImageData(s,0,0);g.globalCompositeOperation='source-atop';g.drawImage(t,X,Y);g.globalCompositeOperation='source-over';continue}
+const k=ink(im.data,w,h);if(!k)continue;erase(g,X,Y,w,h,k);
+if(f.type==='text'){const t=f.text.trim().replace(/\s*\n\s*/g,' ');m._wt=f.wt||autoWt(t,k);m._col=f.col||hex(k.col);g.fillStyle=m._col;g.globalCompositeOperation='source-atop';write(g,t,m._wt,X+k.x0,Y+k.y0,k.x1-k.x0,k.y1-k.y0,f);g.globalCompositeOperation='source-over'}}
+return c}
+function show(){const on=pics[1]&&cur.marks.some(live);$('#bf').hidden=!on;$('#dl').disabled=!on;const el=on&&$('#bf').getAttribute('aria-pressed')!=='true'?paint():pics[1],old=S[1].querySelector('.pic');if(el&&el!==old){el.classList.add('pic');old?old.replaceWith(el):S[1].prepend(el)}draw()}
+let pt;const repaint=()=>{cancelAnimationFrame(pt);pt=requestAnimationFrame(()=>{show();later()})};
+async function fixOn(m){const r=inPic('b',m);if(r[0]+r[2]<=0||r[1]+r[3]<=0||r[0]>=1||r[1]>=1)return say('이 상자는 목업 사진 밖에 있어요.');m.fix={type:'text',text:'',r,q:dim.a?inPic('a',m):r,col:'',wt:0,fs:100,wx:100,dx:0,dy:0,ro:0};save();go(m);const t=document.querySelector(`.i[data-id="${m.id}"] .fx textarea`);if(t)t.focus();await loadFont()}
+function fixUI(m){const f=m.fix,e=document.createElement('div'),mk=(t,c)=>{const x=document.createElement(t);if(c)x.textContent=c;return x};e.className='fx';e.style.display='block';const sg=mk('div');sg.className='sg';
+[['text','글자 바꾸기'],['real','실사 글자 쓰기'],['erase','지우기만']].forEach(([k,n])=>{const b=mk('button',n);b.setAttribute('aria-pressed',f.type===k);b.disabled=k==='real'&&!dim.a;b.onclick=()=>{f.type=k;save();list();show()};sg.append(b)});e.append(sg);
+if(f.type==='text'){const t=mk('textarea');t.rows=1;t.value=f.text;t.placeholder='상자 안에 들어갈 맞는 글자를 모두 적어주세요';t.setAttribute('aria-label','맞는 글자');t.oninput=()=>{f.text=t.value;loadFont().then(repaint)};e.append(t,mk('p','상자 안의 글자가 통째로 바뀌어요. 글자가 상자 선에 잘려 있으면 상자를 지우고 다시 그려주세요.'));
+const d=mk('details'),a=(n,k,lo,hi,get)=>{const l=mk('label',n),i=mk('input');i.type='range';i.min=lo;i.max=hi;i.step=k==='ro'?.1:1;i.value=get?get():f[k];i.oninput=()=>{f[k]=+i.value;repaint()};l.append(i);d.append(l)};d.open=!!m._open;d.ontoggle=()=>{if(d.open!==!!m._open){m._open=d.open;if(d.open)list()}};d.append(mk('summary','세밀하게 맞추기'));
+a('굵기','wt',100,900,()=>f.wt||m._wt||400);a('크기','fs',50,150);a('너비','wx',50,150);a('좌우','dx',-100,100);a('상하','dy',-100,100);a('기울기','ro',-8,8);
+const l=mk('label','색'),i=mk('input');i.type='color';i.value=f.col||m._col||'#000000';i.oninput=()=>{f.col=i.value;repaint()};l.append(i);d.append(l);e.append(d)}
+else e.append(mk('p',f.type==='real'?'실사에서 같은 자리의 글자만 떠서 목업 색으로 옮겼어요. 실사가 흐리면 글자 바꾸기가 더 깨끗해요.':'상자 안의 글자나 자국만 지웠어요.'));return e}
+
 const box=(m,c)=>{const e=document.createElement('div');e.className='m '+(m.k==='c'?'c ':'')+(c||'');e.dataset.id=m.id;e.style.cssText=`left:${m.x*100}%;top:${m.y*100}%;width:${m.w*100}%;height:${m.h*100}%`;return e};
 function boxes(){S.forEach(s=>{s.querySelectorAll('.m').forEach(e=>e.remove());cur.marks.forEach(m=>s.append(box(m,m.id===sel?'on':'')))})}
 function list(){const l=$('#l');l.replaceChildren();$('#cnt').textContent=cur.marks.length?`표시한 곳 ${cur.marks.length}곳`:'표시한 곳';
 $('#help').textContent=tool==='al'?'목업 사진만 움직여요. 끌어서 옮기고 휠로 크기를 맞추세요. 방향키로 조금씩 옮길 수도 있어요.':mode==='df'?'같은 곳은 검게, 다른 곳은 밝게 보여요. 사진의 색감이나 위치가 달라도 밝게 나오니 글자는 직접 확인하세요.':tool==='mk'?'다른 곳을 네모로 끌어서 그리면 메모가 생겨요.':cur.marks.length?'‘보기’를 누르면 그 자리로 확대돼요.':'‘다른 곳 표시하기’를 누르고 사진 위에 네모를 그려 메모를 남겨보세요.';
 cur.marks.forEach(m=>{const e=document.createElement('div');e.className='i'+(m.k==='c'?' c':'')+(m.id===sel?' on':'');e.dataset.id=m.id;const t=document.createElement('textarea');t.value=m.t;t.rows=1;t.placeholder='무엇이 다른지 적어주세요';t.setAttribute('aria-label','메모');t.oninput=()=>{m.t=t.value;save()};
 const d=document.createElement('div'),B=(x,c,f)=>{const b=document.createElement('button');b.textContent=x;b.className=c;b.onclick=f;d.append(b)};
-B('보기','',()=>go(m));B(m.k==='c'?'확인 필요':'다름','k',()=>{m.k=m.k==='c'?'d':'c';save();boxes();list()});B('삭제','x',()=>{cur.marks=cur.marks.filter(q=>q!==m);if(sel===m.id)sel=null;save();boxes();list()});e.append(t,d);l.append(e)})}
+B('보기','',()=>go(m));B(m.k==='c'?'확인 필요':'다름','k',()=>{m.k=m.k==='c'?'d':'c';save();boxes();list()});if(dim.b)B(m.fix?'고침 취소':'목업 고치기','',()=>{if(m.fix){const f=m.fix;delete m.fix;save();list();show();say('고친 내용을 취소했어요.',()=>{m.fix=f;save();list();show()})}else fixOn(m)});B('삭제','x',()=>{const o=cur.marks,it=cur;cur.marks=o.filter(q=>q!==m);if(sel===m.id)sel=null;save();boxes();list();show();if(m.fix)say('표시와 고친 내용을 지웠어요.',()=>{it.marks=o;save(it);pick(it)})});e.append(t,d);if(m.fix&&dim.b)e.append(fixUI(m));l.append(e)})}
 function go(m){sel=m.id;const[w,h]=F(),f=base();cx=m.x+m.w/2;cy=m.y+m.h/2;z=Math.max(1,Math.min(20,P[0].clientWidth*.7/(m.w*w*f),P[0].clientHeight*.5/(m.h*h*f)));boxes();list();draw()}
 function fit(){z=1;cx=cy=.5;sel=null;boxes();list();draw()}
 function tabs(){const t=$('#tabs');t.replaceChildren(...items.map(i=>{const b=document.createElement('button');b.textContent=i.name;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>pick(i);return b}))}
 async function pick(it){cur=it;const k=++tk;tabs();setTool('');const L=await Promise.all(['a','b'].map(s=>it[s]?new Promise(r=>{const g=new Image;g.onload=()=>r(g);g.onerror=()=>r(null);g.alt=it.name+(s==='a'?' 실사':' 목업');g.src=it[s]}):null));if(k!==tk)return;
-['a','b'].forEach((s,i)=>{const g=L[i];dim[s]=g?[g.naturalWidth,g.naturalHeight]:null;S[i].replaceChildren(...(g?[g]:[]));P[i].querySelector('.drop').hidden=!!g;P[i].querySelectorAll('.t button').forEach(b=>b.hidden=!g)});
-const both=!!(dim.a&&dim.b);['[data-o=sl]','[data-o=df]','#al'].forEach(q=>$(q).disabled=!both);$('#mk').disabled=!dim.a&&!dim.b;setMode(both?mode:'side');fit()}
+['a','b'].forEach((s,i)=>{const g=L[i];dim[s]=g?[g.naturalWidth,g.naturalHeight]:null;pics[i]=g;if(g)g.className='pic';S[i].replaceChildren(...(g?[g]:[]));P[i].querySelector('.drop').hidden=!!g;P[i].querySelectorAll('.t button').forEach(b=>b.hidden=!g)});
+const both=!!(dim.a&&dim.b);['[data-o=sl]','[data-o=df]','#al'].forEach(q=>$(q).disabled=!both);$('#mk').disabled=!dim.a&&!dim.b;setMode(both?mode:'side');$('#bf').setAttribute('aria-pressed',false);fit();if(it.marks.some(m=>m.fix)){await loadFont();if(k!==tk)return}show()}
+$('#bf').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');show()};
+$('#dl').onclick=()=>{const n=cur.name;paint().toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=n.replace(/[\\/:*?"<>|]/g,'_')+'_목업수정.png';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);say('고친 목업을 원본 크기 PNG로 저장했어요.')},'image/png')};
 function setMode(m){mode=m;v.className=[m!=='side'?'ov':'',m==='side'?'':m,tool,$('#vis').getAttribute('aria-pressed')==='true'?'':'nomark'].join(' ');$$('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===m));draw()}
 function setTool(t){tool=t;$('#mk').setAttribute('aria-pressed',t==='mk');$('#al').setAttribute('aria-pressed',t==='al');$('#ar').hidden=t!=='al';setMode(mode);if(cur)list()}
 
 const read=f=>new Promise((r,j)=>{const q=new FileReader;q.onload=()=>r(q.result);q.onerror=j;q.readAsDataURL(f)});
 async function put(files,s){const it=cur,all=[...files],fs=all.filter(f=>/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(f.type));if(!fs.length)return say('JPG, PNG, WEBP 같은 사진 파일만 올릴 수 있어요.');
-const o=s==='a'?'b':'a';it[s]=await read(fs[0]);if(fs[1])it[o]=await read(fs[1]);it.adj={s:1,x:0,y:0};save(it);if(it===cur)await pick(it);if(fs.length>2)say('한 제품에 두 장까지 비교해요. 앞의 두 장만 올렸어요.')}
+const o=s==='a'?'b':'a';it[s]=await read(fs[0]);if(fs[1])it[o]=await read(fs[1]);it.adj={s:1,x:0,y:0};const had=(s==='b'||fs[1])&&it.marks.some(m=>m.fix);if(had)it.marks.forEach(m=>delete m.fix);save(it);if(it===cur)await pick(it);if(had)say('목업 사진이 바뀌어서 고친 내용은 지웠어요. 메모는 남아 있어요.');if(fs.length>2)say('한 제품에 두 장까지 비교해요. 앞의 두 장만 올렸어요.')}
 $$('[data-ch]').forEach(b=>b.onclick=()=>{side=b.dataset.ch;$('#file').click()});
 $$('[data-rm]').forEach(b=>b.onclick=()=>{const it=cur,s=b.dataset.rm,old={a:it.a,b:it.b,adj:it.adj,marks:it.marks};it[s]='';it.adj={s:1,x:0,y:0};if(!it.a&&!it.b)it.marks=[];save(it);pick(it);
 say((s==='a'?'실사':'목업')+' 사진을 지웠어요.'+(old.marks.length&&!it.marks.length?' 표시한 곳도 함께 지웠어요.':''),()=>{if(!items.includes(it))return;Object.assign(it,old);save(it);pick(it)})});
