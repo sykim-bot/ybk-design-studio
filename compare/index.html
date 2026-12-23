@@ -35,6 +35,7 @@ h2{font-size:15px;margin:0 0 8px}.soft{color:var(--soft);margin:0 0 12px}
 .i{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}.i.on{border-color:var(--b);background:#eef4ff}
 .i textarea{width:100%;border:1px solid transparent;background:none;resize:none;padding:4px;border-radius:4px;display:block;field-sizing:content;min-height:30px}.i textarea:hover,.i textarea:focus{background:#fff;border-color:var(--line)}
 .i div{display:flex;gap:6px;margin-top:6px}.i button{padding:3px 9px;font-size:13px}.i .k{color:var(--b);font-weight:700}.i.c .k{color:var(--c)}.i .x{margin-left:auto}
+#msg button{margin-left:12px;padding:3px 10px;color:var(--ink)}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:90vw}
 @media(max-width:760px){main{flex-direction:column}#v{flex:1.7}aside{width:auto;flex:1;border-left:0;border-top:1px solid var(--line)}.end{margin-left:0}}
 </style></head><body>
@@ -45,8 +46,8 @@ h2{font-size:15px;margin:0 0 8px}.soft{color:var(--soft);margin:0 0 12px}
 <span class="row end"><button id="vis" aria-pressed="true">표시 상자</button><button id="mi" aria-label="축소">−</button><span id="z">100%</span><button id="pl" aria-label="확대">+</button><button id="fit">전체 보기</button></span></div>
 </header>
 <main><div id="v">
-<div class="p a"><div class="t"><span>실사</span><button data-ch="a">사진 바꾸기</button></div><div class="s"></div><button class="drop" data-ch="a"><b>실사 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
-<div class="p b"><div class="t"><span>목업</span><button data-ch="b">사진 바꾸기</button></div><div class="s"></div><button class="drop" data-ch="b"><b>목업 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
+<div class="p a"><div class="t"><span>실사</span><button data-ch="a">사진 바꾸기</button><button data-rm="a">사진 지우기</button></div><div class="s"></div><button class="drop" data-ch="a"><b>실사 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
+<div class="p b"><div class="t"><span>목업</span><button data-ch="b">사진 바꾸기</button><button data-rm="b">사진 지우기</button></div><div class="s"></div><button class="drop" data-ch="b"><b>목업 사진 올리기</b>누르거나, 사진을 여기로 끌어다 놓으세요</button></div>
 <div id="h"></div></div>
 <aside><h2 id="cnt">표시한 곳</h2><p class="soft" id="help"></p><div id="l"></div></aside></main>
 <input type="file" id="file" accept="image/*" multiple hidden><input type="file" id="file2" accept=".html" hidden><div id="msg" role="status" hidden></div>
@@ -58,7 +59,7 @@ const SHARED=JSON.parse($('#saved').textContent);
 let items=[],cur=null,z=1,cx=.5,cy=.5,sel=null,mode='side',tool='',db=null,side='a',dim={a:null,b:null},tk=0;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const blank=n=>({id:uid(),name:n,a:'',b:'',adj:{s:1,x:0,y:0},marks:[],at:Date.now()});
-let mt;function say(t){const m=$('#msg');m.textContent=t;m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,3500)}
+let mt;function say(t,undo){const m=$('#msg');m.textContent=t;if(undo){const b=document.createElement('button');b.textContent='되돌리기';b.onclick=()=>{m.hidden=true;undo()};m.append(b)}m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,undo?8000:3500)}
 /* 저장: 이 브라우저 안(IndexedDB). 공유용 파일로 열면 저장하지 않는다 */
 function open(){return new Promise(r=>{if(SHARED)return r(null);try{const q=indexedDB.open('ybk-compare',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
 const st=m=>db.transaction('items',m).objectStore('items');
@@ -82,7 +83,7 @@ function go(m){sel=m.id;const[w,h]=F(),f=base();cx=m.x+m.w/2;cy=m.y+m.h/2;z=Math
 function fit(){z=1;cx=cy=.5;sel=null;boxes();list();draw()}
 function tabs(){const t=$('#tabs');t.replaceChildren(...items.map(i=>{const b=document.createElement('button');b.textContent=i.name;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>pick(i);return b}))}
 async function pick(it){cur=it;const k=++tk;tabs();setTool('');const L=await Promise.all(['a','b'].map(s=>it[s]?new Promise(r=>{const g=new Image;g.onload=()=>r(g);g.onerror=()=>r(null);g.alt=it.name+(s==='a'?' 실사':' 목업');g.src=it[s]}):null));if(k!==tk)return;
-['a','b'].forEach((s,i)=>{const g=L[i];dim[s]=g?[g.naturalWidth,g.naturalHeight]:null;S[i].replaceChildren(...(g?[g]:[]));P[i].querySelector('.drop').hidden=!!g;P[i].querySelector('.t button').hidden=!g});
+['a','b'].forEach((s,i)=>{const g=L[i];dim[s]=g?[g.naturalWidth,g.naturalHeight]:null;S[i].replaceChildren(...(g?[g]:[]));P[i].querySelector('.drop').hidden=!!g;P[i].querySelectorAll('.t button').forEach(b=>b.hidden=!g)});
 const both=!!(dim.a&&dim.b);['[data-o=sl]','[data-o=df]','#al'].forEach(q=>$(q).disabled=!both);$('#mk').disabled=!dim.a&&!dim.b;setMode(both?mode:'side');fit()}
 function setMode(m){mode=m;v.className=[m!=='side'?'ov':'',m==='side'?'':m,tool,$('#vis').getAttribute('aria-pressed')==='true'?'':'nomark'].join(' ');$$('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===m));draw()}
 function setTool(t){tool=t;$('#mk').setAttribute('aria-pressed',t==='mk');$('#al').setAttribute('aria-pressed',t==='al');$('#ar').hidden=t!=='al';setMode(mode);if(cur)list()}
@@ -91,6 +92,8 @@ const read=f=>new Promise((r,j)=>{const q=new FileReader;q.onload=()=>r(q.result
 async function put(files,s){const it=cur,all=[...files],fs=all.filter(f=>/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(f.type));if(!fs.length)return say('JPG, PNG, WEBP 같은 사진 파일만 올릴 수 있어요.');
 const o=s==='a'?'b':'a';it[s]=await read(fs[0]);if(fs[1])it[o]=await read(fs[1]);it.adj={s:1,x:0,y:0};save(it);if(it===cur)await pick(it);if(fs.length>2)say('한 제품에 두 장까지 비교해요. 앞의 두 장만 올렸어요.')}
 $$('[data-ch]').forEach(b=>b.onclick=()=>{side=b.dataset.ch;$('#file').click()});
+$$('[data-rm]').forEach(b=>b.onclick=()=>{const it=cur,s=b.dataset.rm,old={a:it.a,b:it.b,adj:it.adj,marks:it.marks};it[s]='';it.adj={s:1,x:0,y:0};if(!it.a&&!it.b)it.marks=[];save(it);pick(it);
+say((s==='a'?'실사':'목업')+' 사진을 지웠어요.'+(old.marks.length&&!it.marks.length?' 표시한 곳도 함께 지웠어요.':''),()=>{if(!items.includes(it))return;Object.assign(it,old);save(it);pick(it)})});
 $('#file').onchange=e=>{put(e.target.files,side);e.target.value=''};
 P.forEach((p,i)=>{p.ondragover=e=>{e.preventDefault();p.classList.add('over')};p.ondragleave=e=>{if(!p.contains(e.relatedTarget))p.classList.remove('over')};p.ondrop=e=>{e.preventDefault();p.classList.remove('over');put(e.dataTransfer.files,mode==='side'?(i?'b':'a'):'b')}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
