@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>업체 관리</title>
-<meta name="claude:search" content="거래 업체별 미팅 내용, 거래 조건, 재고, 할 일, 미정 사항을 한곳에서 보는 영업 관리 페이지. 판매가, 수수료, 광고비를 바꿔 가며 남는 돈을 계산하고, 어려운 용어는 쉬운 말로 풀어 준다. 업체마다 중요한 일을 순서대로 보여 준다. 업체를 추가하고 수정하며, 전체 할 일을 마감일 순으로 확인하고 완료 처리한다. 분홍 바탕에 청록 강조색을 쓴 화면. 거래처 관리, 영업 CRM, 파이프라인 트래커.">
+<meta name="claude:search" content="거래 업체별 미팅 내용, 거래 조건, 재고, 할 일, 미정 사항을 한곳에서 보는 영업 관리 페이지. 판매가, 수수료, 광고비를 바꿔 가며 남는 돈을 계산하고, 어려운 용어는 쉬운 말로 풀어 준다. 업체마다 중요한 일을 순서대로 보여 주고, 받은 파일을 보관하고 내려받는다. 업체를 추가하고 수정하며, 전체 할 일을 마감일 순으로 확인하고 완료 처리한다. 분홍 바탕에 청록 강조색을 쓴 화면. 거래처 관리, 영업 CRM, 파이프라인 트래커.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap">
 <style>
@@ -55,6 +55,8 @@ dt{color:var(--soft)}
 .bill .sub,.bill .sum{background:var(--band);padding-inline:12px;margin-inline:-12px;border:0}.bill .sum strong{font-size:21px}
 .cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.cases div{background:var(--band);border-radius:6px;padding:12px 14px}.cases span,.cases small{display:block}.cases b{font-size:21px}.cases b .late{color:var(--red)}.cases small{color:var(--ink)}
 .rank{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:32px}.rank li{counter-increment:n;position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--line)}.rank li::before{content:counter(n);position:absolute;left:0;top:11px;width:30px;height:30px;border-radius:50%;background:var(--teal);color:var(--on);font-weight:800;display:grid;place-items:center}.rank b{font-size:17px}
+.file{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.file>div{flex:1}.file b,.file small{display:block}.file button{flex:none}.kind{flex:none;width:48px;height:48px;border-radius:6px;background:var(--teal);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:14px}
+.up{position:relative;color:var(--teal);font-weight:600;padding:10px 8px;cursor:pointer}.up input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.up:focus-within{outline:3px solid var(--teal);border-radius:6px}
 .tip{margin-top:16px;font-size:17px}
 table{width:100%;border-collapse:collapse;margin:8px 0}th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}th:first-child{text-align:left}td.here{background:var(--teal);color:var(--on);font-weight:700}td.here .late{color:inherit}
 .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px 28px;padding-top:14px}.gl dt{color:var(--teal);font-weight:600}.gl dd{font-size:15px}
@@ -69,7 +71,7 @@ textarea{min-height:104px;resize:vertical;line-height:1.5}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);z-index:9}
 #toast[hidden]{display:none}#toast button{background:none;border:0;text-decoration:underline;flex:none}
 @media(max-width:820px){.calc{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr);gap:0}}
-@media(max-width:560px){.bill>div{grid-template-columns:minmax(0,1fr) auto}.bill>div>.soft{grid-row:2;grid-column:1/-1;margin-top:-8px}.bill>div>.soft:empty{display:none}th,td{font-size:13px;padding:10px 3px}dialog form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.file{flex-wrap:wrap}.file>div{flex:1 1 calc(100% - 60px)}.file button:not(.txt){margin-left:60px}.bill>div{grid-template-columns:minmax(0,1fr) auto}.bill>div>.soft{grid-row:2;grid-column:1/-1;margin-top:-8px}.bill>div>.soft:empty{display:none}th,td{font-size:13px;padding:10px 3px}dialog form{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="band top"><div>
 <div class="bar"><h1 class="grow">업체 관리</h1><button class="go" data-a="addCo">업체 추가</button></div>
@@ -86,8 +88,8 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>`
 const STAGES=['검토 중','협의 중','진행 중','보류','종료'];
 const SECS=[['terms','거래 조건'],['stock','재고'],['memo','주의할 점'],['goal','상대 목표'],['plan','판매 방식'],['spec','제품과 바코드'],['coop','추가 협력']];
 const GLOSS=[['위탁 판매','물건은 업체 것이고, 우리가 대신 팔아 준 뒤 판매 금액을 나누는 방식'],['로켓그로스','우리가 쿠팡 창고에 물건을 넣어 두면 쿠팡이 보관, 포장, 배송을 맡는 판매 방식'],['로켓배송','쿠팡이 물건을 사들여 직접 파는 방식'],['팔레트','지게차로 옮기는 받침대. 1팔레트는 그 위에 쌓은 한 덩어리 분량'],['소비기한','보관 방법을 지켰을 때 먹어도 안전한 마지막 날짜'],['입고','창고에 물건을 넣는 것'],['출고','창고에서 물건을 내보내는 것'],['소진','재고를 다 파는 것'],['공구','공동구매. 인플루언서 등이 정해진 기간에 모아서 파는 행사'],['특판','기업 선물이나 단체 주문처럼 대량으로 따로 파는 것'],['공급가','판매자에게 물건을 넘기는 가격'],['원가','물건을 만들거나 사 오는 데 든 돈'],['배분','판매 금액을 우리와 업체가 나누는 비율'],['유통권','그 물건을 팔 수 있는 권리'],['일원화','여러 곳에서 하던 일을 한 곳으로 모으는 것'],['자사몰','업체가 직접 운영하는 쇼핑몰'],['정산','판 금액을 계산해서 업체에 보내 주는 것'],['여신','물건을 먼저 받고 돈은 나중에 주는 것. 돈 받을 때까지 기다리는 기간이 생긴다'],['구매확정','손님이 물건을 받고 반품 없이 구매가 끝난 상태'],['세금계산서','회사끼리 거래할 때 세금 신고용으로 끊는 증빙 서류'],['간이계약서','정식 계약 전에 꼭 필요한 내용만 적는 짧은 계약서'],['카톤','제품 여러 개를 담은 큰 종이 상자. 겉박스'],['CBM','짐의 부피. 가로×세로×높이를 미터로 곱한 값'],['보관료','창고에 물건을 두는 동안 내는 돈']];
-const S={companies:{},tasks:{},meetings:{}},got={};
-let db=null,cur=null,undoFn=null,tt=0,fail='';
+const S={companies:{},tasks:{},meetings:{},files:{}},got={};
+let assets=null,dl=null,busy='',db=null,cur=null,undoFn=null,tt=0,fail='';
 const all=k=>Object.values(S[k]);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pad=n=>String(n).padStart(2,'0');
@@ -142,6 +144,32 @@ const cases=c=>{
   const v=now(c),b=saved(c).brand,f0=+c.fee||0,f1=+c.feeMax||f0,a0=+c.adMin||0,a1=+c.adMax||a0;if(f0===f1&&a0===a1)return '';
   const one=(n,b,f,a)=>`<div><span>${n}</span><b>${sg(left({...v,fee:f},b,a))}</b><small>브랜드사 ${pc(b)}, 수수료 ${pc(f)}, 광고 ${pc(a)}</small></div>`;
   return `<div class="cases">${one('가장 좋은 경우',b,f0,a0)}${one('가장 나쁜 경우',b+5,f1,a1)}</div>`};
+const TYPES={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',csv:'text/csv',txt:'text/plain'};
+const ext=n=>String(n).split('.').pop().toLowerCase();
+const size=n=>!n?'':n<1048576?`${Math.max(1,Math.round(n/1024))}KB`:`${(n/1048576).toFixed(1)}MB`;
+const srcOf=f=>/^files\/[\w.-]+$/.test(f.path||'')?f.path:/^[\w-]{20,64}$/.test(f.asset||'')?'/_blob/'+f.asset:'';
+const fileHtml=c=>{const fs=ofCo('files',c.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),id=E(c.id);
+  return `<section><div class="head"><h2>받은 파일</h2>${assets?`<label class="up" for="up">${busy?E(busy):'파일 올리기'}<input id="up" type="file" data-id="${id}" ${busy?'disabled':''} accept="${Object.keys(TYPES).map(x=>'.'+x).join()}"></label>`:''}</div>
+  <ul>${fs.map(f=>`<li class="file"><span class="kind">${E(ext(f.name).slice(0,4))}</span><div><b>${E(f.name)}</b><small>${E([fmt(f.date),size(f.size),f.note].filter(Boolean).join(' · '))}</small></div><button data-a="get" data-id="${E(f.id)}" aria-label="${E(f.name)} 다운로드">다운로드</button><button class="txt" data-a="editFile" data-id="${E(f.id)}" aria-label="${E(f.name)} 수정">수정</button></li>`).join('')||'<li class="empty">보관한 파일이 없습니다.</li>'}</ul>
+  <p class="soft" style="margin-top:10px">PDF, 사진, CSV, TXT는 여기서 바로 올릴 수 있습니다(32MB까지). 엑셀, 워드, PPT는 Claude에게 파일을 주면 이 목록에 넣어 줍니다.</p></section>`};
+async function getFile(id,b){
+  const f=S.files[id],src=srcOf(f);
+  if(!dl){toast('이 화면에서는 다운로드할 수 없습니다. claude.ai에서 열어 주세요.');return}
+  if(!src){toast('파일 위치를 찾을 수 없습니다.');return}
+  b.disabled=true;b.textContent='준비 중';
+  try{const x=await fetch(src);if(!x.ok)throw Error('HTTP '+x.status);await dl.save({filename:f.name,data:await x.blob()});toast('다운로드했습니다.')}
+  catch(e){console.error(e);toast(e?.code==='declined'?'다운로드를 취소했습니다.':'다운로드하지 못했습니다. 잠시 뒤 다시 눌러 주세요.')}
+  b.disabled=false;b.textContent='다운로드';
+}
+async function putFile(inp){
+  const f=inp.files[0],co=inp.dataset.id;if(!f)return;const type=TYPES[ext(f.name)];inp.value='';
+  if(!type){toast('이 형식은 여기서 올릴 수 없습니다. Claude에게 파일을 주세요.');return}
+  if(f.size>33554432){toast('32MB보다 큰 파일은 올릴 수 없습니다.');return}
+  busy='올리는 중';render();
+  try{const a=await assets.upload(f,{type});await db.doc('files/'+uid()).set({companyId:co,name:f.name.normalize('NFC'),date:today(),note:'',size:a.sizeBytes,asset:a.id,createdAt:Date.now()});toast('파일을 보관했습니다.')}
+  catch(e){console.error(e);toast('올리지 못했습니다. '+(e?.message||''))}
+  busy='';render();
+}
 const calc=c=>{const v=now(c),id=E(c.id);return `<section><div class="head"><h2>팔면 얼마 남나</h2></div><div class="calc"><div class="ins"><p class="soft">숫자를 바꾸면 결과가 바로 바뀝니다. 저장을 눌러야 기록에 남습니다.</p>${NUM.map(([k,l,u])=>`<label for="x-${k}">${l}<span><input id="x-${k}" data-x="${k}" data-id="${id}" type="number" min="0" step="any" inputmode="decimal" value="${v[k]}">${u}</span></label>`).join('')}<div class="bar"><button class="go" data-a="simSave" data-id="${id}">이 숫자로 저장</button><button data-a="simReset" data-id="${id}">처음 숫자로</button></div></div><div id="out">${calcOut(c)}</div></div>${c.basis?`<h3 style="margin-top:26px">이 숫자는 믿어도 될까</h3><dl class="rows">${lines(c.basis)}</dl>`:''}<p class="soft" style="margin-top:12px">부가세를 뺀 금액은 모든 비율에 부가세가 포함됐다고 보고 1.1로 나눈 값입니다. 소득세나 법인세는 넣지 않았습니다.</p></section>`};
 const taskHtml=(t,co)=>`<li class="task ${t.done?'done':''}"><label><input type="checkbox" id="k-${E(t.id)}" data-done="${E(t.id)}" ${t.done?'checked':''} aria-label="${E(t.title)} 완료"></label><div><b>${E(t.title)}</b><span class="soft">${E([co&&S.companies[t.companyId]?.name,t.owner,t.note].filter(Boolean).join(' · '))}</span></div>${t.kind==='issue'&&!t.due?'':dueHtml(t)}<button class="txt" data-a="editTask" data-id="${E(t.id)}" aria-label="${E(t.title)} 수정">수정</button></li>`;
 const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^([^:]{1,14}):\s+(.+)$/);return m?`<dt>${E(m[1])}</dt><dd>${E(m[2])}</dd>`:`<p>${E(x)}</p>`}).join('');
@@ -149,7 +177,7 @@ const ofCo=(k,id)=>all(k).filter(x=>x.companyId===id);
 
 function overview(){
   const q=$('q').value.trim().toLowerCase(),fs=$('fs').value;
-  const hit=c=>(!fs||c.stage===fs)&&(!q||JSON.stringify([c,ofCo('tasks',c.id),ofCo('meetings',c.id)]).toLowerCase().includes(q));
+  const hit=c=>(!fs||c.stage===fs)&&(!q||JSON.stringify([c,ofCo('tasks',c.id),ofCo('meetings',c.id),ofCo('files',c.id)]).toLowerCase().includes(q));
   const cos=all('companies').filter(hit).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)),ids=new Set(cos.map(c=>c.id));
   if(!all('companies').length)return '<p class="lead">아직 등록된 업체가 없습니다.</p><p class="empty">업체를 추가하면 거래 조건, 할 일, 미팅 기록이 여기에 모입니다.</p><button class="go" data-a="addCo">첫 업체 추가</button>';
   if(!cos.length)return '<p class="empty">조건에 맞는 업체가 없습니다. 검색어나 진행 단계를 바꿔 보세요.</p>';
@@ -175,6 +203,7 @@ function detail(c){
   <section><div class="head"><h2>아직 안 정해진 것</h2>${add('addIssue','미정 사항 추가')}</div><ul>${iss.map(t=>taskHtml(t)).join('')||'<li class="empty">미정 사항이 없습니다.</li>'}</ul></section></div>
   ${secs.length?`<div class="cols"><div>${secs.slice(0,half).map(sec).join('')}</div><div>${secs.slice(half).map(sec).join('')}</div></div>`:''}
   ${gl.length?`<section><div class="head"><h2>용어 풀이</h2></div><dl class="gl">${gl.map(([w,x])=>`<div><dt>${w}</dt><dd>${x}</dd></div>`).join('')}</dl></section>`:''}
+  ${fileHtml(c)}
   <section><div class="head"><h2>미팅과 연락 기록</h2>${add('addMeet','기록 추가')}</div>${ms.map(x=>`<div class="meet"><div class="bar"><h3 class="grow">${E(fmt(x.date))} ${E(x.title)}</h3><button class="txt" data-a="editMeet" data-id="${E(x.id)}">수정</button></div><p>${E(x.body)}</p></div>`).join('')||'<p class="empty">기록이 없습니다.</p>'}</section>`;
 }
 function render(){
@@ -194,9 +223,10 @@ const F={
     ['price','세트 판매가(원)','number'],['units','한 세트에 든 개수','number'],['share','우리 몫(%)','number'],['fee','판매 수수료 최소(%)','number'],['feeMax','판매 수수료 최대(%)','number'],['adMin','광고비 최소(%)','number'],['adMax','광고비 최대(%)','number'],['extra','그 밖의 비용(세트당 원)','number'],['basis','숫자의 근거 (확정인지, 추정인지)','area'],
     ...SECS.map(([k,l])=>[k,l,'area'])],
   task:[['title','내용','text',1],['owner','담당'],['due','기한','date'],['note','메모','area2']],
+  file:[['name','파일 이름','text',1],['date','받은 날짜','date'],['note','설명','area2']],
   meet:[['date','날짜','date',1],['title','제목','text',1],['body','내용','area2']]
 };
-const COL={co:'companies',task:'tasks',meet:'meetings'},NAME={co:'업체',task:'할 일',meet:'기록'};
+const COL={co:'companies',task:'tasks',meet:'meetings',file:'files'},NAME={co:'업체',task:'할 일',meet:'기록',file:'파일'};
 function openDlg(o,vals){
   cur=o;const d=vals||(o.id?S[COL[o.t]][o.id]:o.t==='co'?{stage:'검토 중'}:o.t==='meet'?{date:today()}:{})||{};
   const nm=o.kind==='issue'?'미정 사항':NAME[o.t];
@@ -222,8 +252,13 @@ $('dlg').addEventListener('close',()=>{cur=null});
 async function del(btn){
   const o=cur;
   if(o.t==='co'&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='할 일과 미팅까지 모두 삭제';return}
+  if(o.t==='file'){
+    const f=S.files[o.id];if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='정말 삭제 (되돌릴 수 없음)';return}
+    if(await save(async()=>{await db.doc('files/'+o.id).delete();if(f.asset)await assets?.delete(f.asset)},'파일을 삭제했습니다.'))$('dlg').close();
+    return;
+  }
   const gone=[[COL[o.t],S[COL[o.t]][o.id]]];
-  if(o.t==='co')for(const k of ['tasks','meetings'])ofCo(k,o.id).forEach(x=>gone.push([k,x]));
+  if(o.t==='co')for(const k of ['tasks','meetings','files'])ofCo(k,o.id).forEach(x=>gone.push([k,x]));
   const ok=await save(async()=>{for(const [k,x] of [...gone].reverse())await db.doc(`${k}/${x.id}`).delete()},'삭제했습니다.',()=>save(async()=>{for(const [k,x] of gone)await db.doc(`${k}/${x.id}`).set(strip(x))},'되돌렸습니다.'));
   if(ok){$('dlg').close();if(o.t==='co')location.hash='all'}
 }
@@ -241,6 +276,8 @@ document.addEventListener('click',async e=>{
   else if(a==='editTask')openDlg({t:'task',kind:S.tasks[id].kind,id});
   else if(a==='addMeet')openDlg({t:'meet',co:id});
   else if(a==='editMeet')openDlg({t:'meet',id});
+  else if(a==='get')getFile(id,b);
+  else if(a==='editFile')openDlg({t:'file',id});
   else if(a==='simReset'){delete sim[id];render()}
   else if(a==='simSave'){
     const c=S.companies[id],v=now(c),bad=v.brand>100||!v.price;if(bad){toast('판매가와 브랜드사 몫을 확인해 주세요.');return}
@@ -257,7 +294,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.done){const id=t.dataset.done,v=t.checked;save(()=>db.doc('tasks/'+id).update({done:v}),v?'완료했습니다.':'다시 열었습니다.',()=>save(()=>db.doc('tasks/'+id).update({done:!v}),'되돌렸습니다.'))}
+  if(t.id==='up')putFile(t);
+  else if(t.dataset.done){const id=t.dataset.done,v=t.checked;save(()=>db.doc('tasks/'+id).update({done:v}),v?'완료했습니다.':'다시 열었습니다.',()=>save(()=>db.doc('tasks/'+id).update({done:!v}),'되돌렸습니다.'))}
   else if(t.id==='stage')save(()=>db.doc('companies/'+t.dataset.id).update({stage:t.value}),'진행 단계를 바꿨습니다.');
 });
 $('undo').onclick=()=>{const u=undoFn;$('toast').hidden=true;u?.()};
@@ -268,7 +306,7 @@ window.connect=d=>{
   if(!d){fail='저장소에 연결할 수 없습니다. claude.ai에 로그인한 상태로 이 페이지를 다시 열어 주세요.';render();return}
   db=d;
   const timer=setTimeout(()=>{if(!(got.companies&&got.tasks&&got.meetings)){fail='불러오는 데 오래 걸리고 있습니다. 연결을 확인해 주세요.';render()}},10000);
-  for(const k of ['companies','tasks','meetings'])d.collection(k).onSnapshot(s=>{
+  for(const k of ['companies','tasks','meetings','files'])d.collection(k).onSnapshot(s=>{
     S[k]=Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));got[k]=1;fail='';
     if(got.companies&&got.tasks&&got.meetings)clearTimeout(timer);render();
   },e=>{console.error(e);clearTimeout(timer);fail='내용을 불러오지 못했습니다. 이 페이지를 볼 권한이 있는지 확인해 주세요.';render()});
@@ -277,6 +315,7 @@ const start=d=>{if(d?.q)$('q').value=d.q;if(d?.fs)$('fs').value=d.fs;if(d?.sim)s
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({q:$('q').value,fs:$('fs').value,sim,cur,v:cur?vals():null}));
 hot?.ready?hot.ready(start):start(hot?.data);
+if(window.claude?.use){for(const [n,f] of [['assets',x=>assets=x],['downloads',x=>dl=x]])window.claude.use(n).then(x=>{f(x);render()},()=>{})}
 if(window.claude?.use)window.claude.use('db').then(window.connect,()=>window.connect(null));
 else window.connect(null);
 }</script></body></html>
